@@ -433,7 +433,7 @@ do {
 
 section("sounds")
 do {
-    checkEqual(NotificationSound.allCases.count, 5, "five completion sounds ship")
+    checkEqual(NotificationSound.allCases.count, 9, "nine completion sounds ship")
     checkEqual(
         Set(NotificationSound.allCases.map { $0.title }).count,
         NotificationSound.allCases.count,

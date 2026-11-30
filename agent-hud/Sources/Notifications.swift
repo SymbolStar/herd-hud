@@ -18,6 +18,10 @@ enum NotificationSound: String, CaseIterable {
     case marimba = "marimba"
     case sparkle = "sparkle"
     case woodblock = "woodblock"
+    case softBell = "soft-bell"
+    case digitalTap = "digital-tap"
+    case woodPeck = "wood-peck"
+    case airPing = "air-ping"
 
     static let defaultsKey = "AgentHUD.notificationSound"
 
@@ -28,6 +32,10 @@ enum NotificationSound: String, CaseIterable {
         case .marimba: return "木琴"
         case .sparkle: return "星光"
         case .woodblock: return "木块"
+        case .softBell: return "柔铃"
+        case .digitalTap: return "数字嗒"
+        case .woodPeck: return "啄木"
+        case .airPing: return "空气音"
         }
     }
 

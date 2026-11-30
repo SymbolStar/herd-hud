@@ -6,13 +6,14 @@ All notable changes to Herd HUD are documented here.
 
 ### Added
 
-- **Simple line-art magpie logo** — the app icon and the completion toast now use
-  a minimal single-weight ink outline of a magpie (long tail, folded wing,
-  perched on a branch) on a warm paper background, with a green check badge on
-  the toast (`agent-hud/Assets/magpie-line.svg`, generated `.icns`/PNG).
-- **Completion sounds** — five custom chimes ship in
-  `agent-hud/Assets/Sounds` (喜鹊啾啾 / 双音铃 / 木琴 / 星光 / 木块). The menu-bar
-  **完成提示音** submenu previews and selects one; default is 喜鹊啾啾.
+- **Pixel-art magpie logo (Claude Code icon style)** — the app icon and the
+  completion toast now use a clay-orange pixel mascot on a dark rounded square
+  (`agent-hud/Assets/magpie-pixel.svg`, generated `.icns`/PNG), inspired by the
+  Claude Code pixel-mascot icon.
+- **Completion sounds** — nine custom chimes ship in
+  `agent-hud/Assets/Sounds` (喜鹊啾啾 / 双音铃 / 木琴 / 星光 / 木块 / 柔铃 /
+  数字嗒 / 啄木 / 空气音). The menu-bar **完成提示音** submenu previews and
+  selects one; default is 喜鹊啾啾.
 - **Squad completion alerts** — the HUD watches the four `Brain 编队` sessions and
   fires one alert (title/body/role + system sound) when a member finishes a turn
   (working → idle/done, including the background `brain design` session from
