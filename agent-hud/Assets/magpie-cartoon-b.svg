@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bgB" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0" stop-color="#DFF6A0"/>
+      <stop offset="0.5" stop-color="#4FD0B0"/>
+      <stop offset="1" stop-color="#1FA7C4"/>
+    </linearGradient>
+    <radialGradient id="glowB" cx="0.42" cy="0.28" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="featherB" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#3A4472"/>
+      <stop offset="0.55" stop-color="#262E54"/>
+      <stop offset="1" stop-color="#191F3E"/>
+    </linearGradient>
+    <linearGradient id="bellyB" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E6EDFA"/>
+    </linearGradient>
+    <linearGradient id="beakB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC84F"/>
+      <stop offset="1" stop-color="#F3860C"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="64" y="64" width="896" height="896" rx="205" fill="url(#bgB)"/>
+  <circle cx="270" cy="250" r="110" fill="#F4FFC6" opacity="0.5"/>
+  <rect x="64" y="64" width="896" height="896" rx="205" fill="url(#glowB)"/>
+  <circle cx="788" cy="214" r="15" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="828" cy="276" r="8" fill="#FFFFFF" opacity="0.8"/>
+  <g fill="#FFFFFF" opacity="0.55">
+    <ellipse cx="786" cy="792" rx="70" ry="30"/>
+    <ellipse cx="832" cy="778" rx="44" ry="24"/>
+    <ellipse cx="736" cy="784" rx="40" ry="22"/>
+  </g>
+
+  <!-- motion swooshes (lean/float) -->
+  <g stroke="#FFFFFF" stroke-width="20" opacity="0.5" stroke-linecap="round" fill="none">
+    <path d="M214 452 C 300 430 356 440 408 470"/>
+    <path d="M196 536 C 300 512 360 522 420 556"/>
+    <path d="M232 620 C 320 600 376 610 430 640"/>
+  </g>
+
+  <!-- long magpie tail: broad white-tipped fan sweeping left -->
+  <g fill="url(#featherB)" stroke="#141A38" stroke-width="18" stroke-linejoin="round">
+    <path d="M432 594 C 340 602 248 626 168 668 C 146 678 154 708 182 700 C 264 674 358 650 456 636 Z"/>
+    <path d="M444 624 C 356 652 272 692 198 748 C 178 762 190 790 216 778 C 300 730 388 690 480 660 Z"/>
+    <path d="M456 656 C 382 706 312 766 250 834 C 234 850 252 874 276 858 C 344 800 414 738 490 690 Z"/>
+  </g>
+  <g fill="#F4F8FF" stroke="#141A38" stroke-width="9" stroke-linejoin="round">
+    <path d="M168 668 C 192 658 216 654 238 660 L 224 694 C 202 698 180 692 166 682 Z"/>
+    <path d="M198 748 C 220 738 242 734 262 740 L 250 772 C 230 776 210 772 196 762 Z"/>
+    <path d="M250 834 C 272 824 292 822 310 828 L 298 858 C 280 862 262 858 248 846 Z"/>
+  </g>
+  <!-- tucked legs (mid-hop) -->
+  <g stroke="#F58A14" stroke-width="15" stroke-linecap="round" fill="none">
+    <path d="M470 702 L478 736 L452 752"/>
+    <path d="M478 736 L480 756 M478 736 L498 752"/>
+    <path d="M536 702 L544 734 L520 750"/>
+    <path d="M544 734 L546 754 M544 734 L564 750"/>
+  </g>
+
+  <!-- body leaning forward -->
+  <ellipse cx="506" cy="496" rx="198" ry="232" fill="url(#featherB)" stroke="#141A38" stroke-width="20" transform="rotate(10 506 496)"/>
+
+  <!-- belly -->
+  <path d="M520 300 C 628 328 660 452 636 566 C 616 660 560 720 502 730 C 448 716 402 654 388 560 C 372 448 412 322 520 300 Z"
+        fill="url(#bellyB)" stroke="#141A38" stroke-width="12"/>
+
+  <!-- left wing flung out + white tips -->
+  <path d="M352 470 C 262 470 176 512 120 586 C 190 606 286 600 372 556 C 408 532 400 492 352 470 Z"
+        fill="url(#featherB)" stroke="#141A38" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M120 586 C 150 578 182 576 210 582 L 196 618 C 168 620 142 612 120 598 Z"
+        fill="#F4F8FF" stroke="#141A38" stroke-width="9" stroke-linejoin="round"/>
+
+  <!-- right wing flung up/out + white tips -->
+  <path d="M636 452 C 720 404 800 410 866 456 C 804 512 710 530 632 520 C 600 500 598 474 636 452 Z"
+        fill="url(#featherB)" stroke="#141A38" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M866 456 C 842 476 818 490 792 498 L 806 456 C 828 446 850 446 866 456 Z"
+        fill="#F4F8FF" stroke="#141A38" stroke-width="9" stroke-linejoin="round"/>
+
+  <!-- blush -->
+  <ellipse cx="420" cy="396" rx="32" ry="19" fill="#FF8FA6" opacity="0.5"/>
+  <ellipse cx="600" cy="384" rx="32" ry="19" fill="#FF8FA6" opacity="0.5"/>
+
+  <!-- two big forward eyes -->
+  <circle cx="462" cy="336" r="44" fill="#FFFFFF" stroke="#141A38" stroke-width="7"/>
+  <circle cx="470" cy="342" r="25" fill="#161C34"/>
+  <circle cx="480" cy="330" r="10" fill="#FFFFFF"/>
+  <circle cx="566" cy="328" r="44" fill="#FFFFFF" stroke="#141A38" stroke-width="7"/>
+  <circle cx="574" cy="334" r="25" fill="#161C34"/>
+  <circle cx="584" cy="322" r="10" fill="#FFFFFF"/>
+
+  <!-- open happy beak -->
+  <path d="M506 372 L560 374 L534 408 Z" fill="url(#beakB)" stroke="#141A38" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M514 404 L552 406 L534 426 Z" fill="#C9630A" stroke="#141A38" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- gloss -->
+  <ellipse cx="470" cy="214" rx="76" ry="24" fill="#FFFFFF" opacity="0.16" transform="rotate(-16 470 214)"/>
+</svg>
