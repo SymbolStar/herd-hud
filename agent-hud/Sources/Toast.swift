@@ -72,15 +72,83 @@ final class ToastPresenter {
     }
 }
 
+/// Same mark as the app icon: a four-node squad (lead + three sides) on the
+/// HUD's indigo/blue gradient, with a green completion badge for alerts.
+struct SquadLogoView: View {
+    var size: CGFloat = 32
+
+    private let gradient = LinearGradient(
+        colors: [
+            Color(red: 0.42, green: 0.36, blue: 0.905),
+            Color(red: 0.184, green: 0.545, blue: 1.0),
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            RoundedRectangle(cornerRadius: size * 0.30, style: .continuous)
+                .fill(gradient)
+                .overlay(
+                    GeometryReader { geometry in
+                        let width = geometry.size.width
+                        let height = geometry.size.height
+                        let lead = CGPoint(x: width * 0.5, y: height * 0.33)
+                        let nodes = [
+                            CGPoint(x: width * 0.24, y: height * 0.68),
+                            CGPoint(x: width * 0.50, y: height * 0.72),
+                            CGPoint(x: width * 0.76, y: height * 0.68),
+                        ]
+                        ZStack {
+                            Path { path in
+                                for node in nodes {
+                                    path.move(to: lead)
+                                    path.addLine(to: node)
+                                }
+                            }
+                            .stroke(
+                                Color.white.opacity(0.92),
+                                style: StrokeStyle(lineWidth: size * 0.055, lineCap: .round)
+                            )
+                            ForEach(Array(nodes.enumerated()), id: \.offset) { _, node in
+                                Circle()
+                                    .fill(Color.white.opacity(0.95))
+                                    .frame(width: size * 0.095, height: size * 0.095)
+                                    .position(node)
+                            }
+                            Circle()
+                                .fill(Color.white)
+                                .frame(width: size * 0.15, height: size * 0.15)
+                                .position(lead)
+                        }
+                    }
+                )
+
+            Circle()
+                .fill(Color(red: 0.19, green: 0.80, blue: 0.36))
+                .frame(width: size * 0.46, height: size * 0.46)
+                .overlay(
+                    Image(systemName: "checkmark")
+                        .font(.system(size: size * 0.23, weight: .bold))
+                        .foregroundStyle(Color.white)
+                )
+                .overlay(
+                    Circle().stroke(Color.black.opacity(0.25), lineWidth: 0.8)
+                )
+                .offset(x: size * 0.11, y: size * 0.11)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
 private struct ToastView: View {
     let title: String
     let message: String
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(Color(red: 0.30, green: 0.86, blue: 0.55))
+            SquadLogoView(size: 32)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.system(size: 13, weight: .semibold))

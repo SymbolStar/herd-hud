@@ -6,6 +6,9 @@ All notable changes to Herd HUD are documented here.
 
 ### Added
 
+- **Squad logo** — the app icon and the completion toast now share a custom mark:
+  a four-node squad network on the indigo/blue gradient with a green check badge
+  (`agent-hud/Assets/AppIcon.svg` + generated `.icns`).
 - **Squad completion alerts** — the HUD watches the four `Brain 编队` sessions and
   fires one alert (title/body/role + system sound) when a member finishes a turn
   (working → idle/done, including the background `brain design` session from

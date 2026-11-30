@@ -34,8 +34,11 @@ remote — as a status-bar companion.
   `~/.claude/sessions` — the HUD posts a completion notification with a system
   sound. The ad-hoc build is not allowed to use Notification Center
   (`Notifications are not allowed for this application`), so it falls back to an
-  in-app top-right toast + Glass sound. Menu: **编队完成通知** (on/off) and
-  **测试完成通知**. `--notify-test` fires the test alert at launch.
+  in-app top-right toast + Glass sound. The toast uses the squad logo — a
+  four-node network (lead + three sides) on the indigo/blue app-icon gradient
+  with a green completion badge — and the same art is the app icon (`Assets/`).
+  Menu: **编队完成通知** (on/off) and **测试完成通知**. `--notify-test` fires the
+  test alert at launch.
 - **Data**: local Herdr unix socket (`session.snapshot`) every 2 s; remote
   machines through the local Herdr CLI `--machine <label> api snapshot` (15 s
   cache, retries after 8 s on failure). No SSH credentials are read or stored.
