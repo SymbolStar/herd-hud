@@ -13,7 +13,7 @@ All notable changes to Herd HUD are documented here.
 - **Completion sounds** — nine custom chimes ship in
   `agent-hud/Assets/Sounds` (喜鹊啾啾 / 双音铃 / 木琴 / 星光 / 木块 / 柔铃 /
   数字嗒 / 啄木 / 空气音). The menu-bar **完成提示音** submenu previews and
-  selects one; default is 喜鹊啾啾.
+  selects one; default is 木琴 (marimba).
 - **Squad completion alerts** — the HUD watches the four `Brain 编队` sessions and
   fires one alert (title/body/role + system sound) when a member finishes a turn
   (working → idle/done, including the background `brain design` session from

@@ -39,7 +39,7 @@ remote — as a status-bar companion.
   a dark rounded square, cream belly/face, tuft and tail fan, with a green
   completion badge on the toast. The completion chime is selectable (nine
   candidates, e.g. 喜鹊啾啾 / 柔铃 / 数字嗒 / 木琴 / 星光 …, menu **完成提示音**,
-  previewed on pick; default 喜鹊啾啾):
+  previewed on pick; default 木琴):
 
 ![Pixel magpie logo](Assets/magpie-pixel.png)
   Menu: **编队完成通知** (on/off) and **测试完成通知**. `--notify-test` fires the

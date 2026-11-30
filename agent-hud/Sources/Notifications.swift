@@ -45,7 +45,7 @@ enum NotificationSound: String, CaseIterable {
 
     static var selected: NotificationSound {
         get {
-            NotificationSound(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? "") ?? .magpieChirp
+            NotificationSound(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? "") ?? .marimba
         }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey) }
     }
