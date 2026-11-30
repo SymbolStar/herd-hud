@@ -391,6 +391,7 @@ struct PanelView: View {
     private var verticalFooter: some View {
         HStack(spacing: compact ? 5 : 8) {
             filterButton
+            settingsButton
             Spacer(minLength: 2)
             if let board, !board.machines.isEmpty {
                 ForEach(board.machines, id: \.label) { machine in
@@ -507,6 +508,7 @@ struct PanelView: View {
 
             horizontalFilterButton
             layoutButton
+            settingsButton
             Text(HUDFormat.clock(board?.generatedAt))
                 .font(.system(size: 9).monospacedDigit())
                 .foregroundStyle(Color.white.opacity(0.30))
@@ -522,6 +524,20 @@ struct PanelView: View {
             .fill(Color.white.opacity(0.12))
             .frame(width: 1, height: 18)
             .padding(.horizontal, 2)
+    }
+
+    private var settingsButton: some View {
+        Button {
+            SettingsWindowController.shared.show()
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: compact ? 9.5 : 10.5, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.42))
+                .frame(width: 16, height: 16)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("设置")
     }
 
     private var horizontalFilterButton: some View {

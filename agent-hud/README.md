@@ -28,6 +28,10 @@ remote — as a status-bar companion.
 - **Menu bar**: `◉N` running count (plus `⚠︎M` when agents are waiting for
   confirmation). Menu: show/hide panel, move to the screen under the pointer,
   refresh, quit.
+- **Settings window** — a gear button in the panel (vertical footer and top bar)
+  or the menu-bar **设置…** item opens a settings window: pick/preview any of the
+  nine completion sounds and toggle the squad completion alerts. The selection is
+  remembered in `UserDefaults` (`AgentHUD.notificationSound`).
 - **Squad completion alerts**: when a Brain squad agent (`brain design`,
   `brian flow`, `agent hub dev`, `nexus dev`) finishes a turn — status goes
   working → idle/done, including the background `brain design` session read from

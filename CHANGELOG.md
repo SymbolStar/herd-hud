@@ -6,6 +6,9 @@ All notable changes to Herd HUD are documented here.
 
 ### Added
 
+- **Settings window** — a gear button in the HUD (and the menu-bar `设置…` item)
+  opens a settings window where you can pick and preview the completion sound and
+  toggle squad completion alerts.
 - **Pixel-art magpie logo (Claude Code icon style)** — the app icon and the
   completion toast now use a clay-orange pixel mascot on a dark rounded square
   (`agent-hud/Assets/magpie-pixel.svg`, generated `.icns`/PNG), inspired by the

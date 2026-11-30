@@ -303,6 +303,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(notifications)
         notificationItem = notifications
         menu.addItem(withTitle: "测试完成通知", action: #selector(testNotification), keyEquivalent: "")
+        menu.addItem(withTitle: "设置…", action: #selector(openSettings), keyEquivalent: ",")
         let soundMenu = NSMenu()
         for sound in NotificationSound.allCases {
             let item = NSMenuItem(title: sound.title, action: #selector(selectSound(_:)), keyEquivalent: "")
@@ -368,6 +369,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func testNotification() {
         NotificationPresenter.shared.test()
     }
+    @objc private func openSettings() {
+        SettingsWindowController.shared.show()
+    }
     @objc private func selectSound(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String,
               let sound = NotificationSound(rawValue: raw) else { return }
@@ -411,6 +415,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         store.start()
         panel.show()
+        if CommandLine.arguments.contains("--settings") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                HUDLog.write("settings: opening from --settings")
+                SettingsWindowController.shared.show()
+            }
+        }
         if CommandLine.arguments.contains("--notify-test") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 HUDLog.write("notifications: running --notify-test")
