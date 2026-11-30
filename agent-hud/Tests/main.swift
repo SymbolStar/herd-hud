@@ -398,6 +398,37 @@ do {
     checkEqual(HUDLayout(rawValue: "diagonal"), nil, "an unknown layout is rejected")
 }
 
+// MARK: - Squad completion notifications
+
+section("squad")
+do {
+    checkEqual(SquadDefinition.members.count, 4, "the squad has four members")
+    checkEqual(
+        SquadDefinition.members.filter { $0.lead }.map { $0.name },
+        ["brain design"],
+        "brain design is the only lead"
+    )
+    checkEqual(
+        Set(SquadDefinition.members.map { $0.sessionId }).count,
+        SquadDefinition.members.count,
+        "session ids are unique"
+    )
+    checkEqual(SquadDefinition.members[1].role, "Brain 侧设计", "brian flow owns the brain side")
+
+    check(SquadTransition.isCompletion(previous: "working", current: "idle"), "working -> idle completes")
+    check(SquadTransition.isCompletion(previous: "working", current: "done"), "working -> done completes")
+    check(SquadTransition.isCompletion(previous: "busy", current: "idle"), "registry busy -> idle completes")
+    check(!SquadTransition.isCompletion(previous: nil, current: "idle"), "first snapshot never notifies")
+    check(!SquadTransition.isCompletion(previous: "idle", current: "idle"), "staying idle does not notify")
+    check(
+        !SquadTransition.isCompletion(previous: "blocked", current: "idle"),
+        "clearing a prompt is not a completed turn"
+    )
+    check(!SquadTransition.isCompletion(previous: "idle", current: "working"), "starting work does not notify")
+    checkEqual(SquadTransition.normalize("busy"), "working", "registry busy normalizes to working")
+    checkEqual(SquadTransition.normalize("done"), "done", "done stays done")
+}
+
 // MARK: - Result
 
 print("")

@@ -28,6 +28,14 @@ remote — as a status-bar companion.
 - **Menu bar**: `◉N` running count (plus `⚠︎M` when agents are waiting for
   confirmation). Menu: show/hide panel, move to the screen under the pointer,
   refresh, quit.
+- **Squad completion alerts**: when a Brain squad agent (`brain design`,
+  `brian flow`, `agent hub dev`, `nexus dev`) finishes a turn — status goes
+  working → idle/done, including the background `brain design` session read from
+  `~/.claude/sessions` — the HUD posts a completion notification with a system
+  sound. The ad-hoc build is not allowed to use Notification Center
+  (`Notifications are not allowed for this application`), so it falls back to an
+  in-app top-right toast + Glass sound. Menu: **编队完成通知** (on/off) and
+  **测试完成通知**. `--notify-test` fires the test alert at launch.
 - **Data**: local Herdr unix socket (`session.snapshot`) every 2 s; remote
   machines through the local Herdr CLI `--machine <label> api snapshot` (15 s
   cache, retries after 8 s on failure). No SSH credentials are read or stored.

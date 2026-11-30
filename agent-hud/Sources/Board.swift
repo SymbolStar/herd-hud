@@ -261,6 +261,7 @@ final class AgentStore: ObservableObject {
     private let remoteQueue = DispatchQueue(label: "agent-hud.remote", qos: .utility)
     /// Clicks must not wait behind a 6–20 s remote snapshot fetch.
     private let focusQueue = DispatchQueue(label: "agent-hud.focus", qos: .userInitiated)
+    private let squadWatcher = SquadWatcher()
     private var timer: DispatchSourceTimer?
     private var remote: [String: RemoteState] = [:]
     private var lastLoggedError: String?
@@ -574,6 +575,7 @@ final class AgentStore: ObservableObject {
             activity: lastActive,
             now: now
         )
+        squadWatcher.observe(board: board, now: now)
         DispatchQueue.main.async { [weak self] in
             self?.board = board
             self?.lastBoardAt = board.generatedAt

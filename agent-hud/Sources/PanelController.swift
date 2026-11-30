@@ -268,6 +268,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let panel: PanelController
     private var cancellable: AnyCancellable?
     private var layoutItems: [NSMenuItem] = []
+    private var notificationItem: NSMenuItem?
 
     init(store: AgentStore, panel: PanelController) {
         self.store = store
@@ -292,6 +293,15 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(withTitle: "移到鼠标所在屏幕", action: #selector(moveToPointerScreen), keyEquivalent: "")
         menu.addItem(withTitle: "侧边栏恢复默认大小", action: #selector(resetSideSize), keyEquivalent: "")
         menu.addItem(withTitle: "立即刷新", action: #selector(refresh), keyEquivalent: "r")
+        let notifications = NSMenuItem(
+            title: "编队完成通知",
+            action: #selector(toggleNotifications),
+            keyEquivalent: ""
+        )
+        notifications.target = self
+        menu.addItem(notifications)
+        notificationItem = notifications
+        menu.addItem(withTitle: "测试完成通知", action: #selector(testNotification), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "退出 Agent HUD", action: #selector(quit), keyEquivalent: "q")
         for item in menu.items where item.action != nil {
@@ -308,6 +318,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
         layoutItems[0].state = store.layoutMode == .vertical ? .on : .off
         layoutItems[1].state = store.layoutMode == .horizontal ? .on : .off
+        notificationItem?.state = NotificationSettings.enabled ? .on : .off
     }
 
     private func update(_ board: Board?) {
@@ -334,6 +345,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func moveToPointerScreen() { panel.moveToPointerScreen() }
     @objc private func resetSideSize() { panel.resetSideSize() }
     @objc private func refresh() { store.refreshNow() }
+    @objc private func toggleNotifications() {
+        NotificationSettings.enabled.toggle()
+        HUDLog.write("notifications: enabled=\(NotificationSettings.enabled)")
+    }
+    @objc private func testNotification() {
+        NotificationPresenter.shared.test()
+    }
     @objc private func useVerticalLayout() { store.setLayout(.vertical) }
     @objc private func useHorizontalLayout() { store.setLayout(.horizontal) }
     @objc private func quit() { NSApp.terminate(nil) }
@@ -352,6 +370,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HUDLog.write("Agent HUD \(BuildInfo.summary) launching")
         HUDConfig.writeExampleIfMissing()
         let config = HUDConfig.load()
+        NotificationPresenter.shared.setup()
         let store = AgentStore(config: config)
         let panel = PanelController(store: store, config: config)
         self.store = store
@@ -369,6 +388,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         store.start()
         panel.show()
+        if CommandLine.arguments.contains("--notify-test") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                HUDLog.write("notifications: running --notify-test")
+                NotificationPresenter.shared.test()
+            }
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

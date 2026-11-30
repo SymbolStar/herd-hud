@@ -6,6 +6,12 @@ All notable changes to Herd HUD are documented here.
 
 ### Added
 
+- **Squad completion alerts** — the HUD watches the four `Brain 编队` sessions and
+  fires one alert (title/body/role + system sound) when a member finishes a turn
+  (working → idle/done, including the background `brain design` session from
+  `~/.claude/sessions`). Menu items toggle the alerts and send a test. Ad-hoc
+  builds cannot post Notification Center banners, so the app falls back to an
+  in-app top-right toast plus the Glass sound.
 - **Squad view** — the DSH board renders a squad card above the agent sections:
   a lead, one role per member, live status dots, and `未运行` placeholders for
   stopped sessions. The built-in `Brain 编队` groups `brain design` (负责人),
