@@ -6,12 +6,10 @@ All notable changes to Herd HUD are documented here.
 
 ### Added
 
-- **Cartoon magpie logo (Opus 5.5 design)** — the app icon and the completion
-  toast now share a cartoon magpie mascot: chubby body, big shiny eye + wink,
-  rosy cheeks, waving wing, long white-tipped tail under the branch, on a warm
-  coral/peach gradient, with a green check badge on the toast
-  (`agent-hud/Assets/AppIcon.svg` + generated `.icns`/PNG). An alternate
-  "mid-hop" variant ships as `agent-hud/Assets/magpie-cartoon-b.svg`.
+- **Simple line-art magpie logo** — the app icon and the completion toast now use
+  a minimal single-weight ink outline of a magpie (long tail, folded wing,
+  perched on a branch) on a warm paper background, with a green check badge on
+  the toast (`agent-hud/Assets/magpie-line.svg`, generated `.icns`/PNG).
 - **Completion sounds** — five custom chimes ship in
   `agent-hud/Assets/Sounds` (喜鹊啾啾 / 双音铃 / 木琴 / 星光 / 木块). The menu-bar
   **完成提示音** submenu previews and selects one; default is 喜鹊啾啾.

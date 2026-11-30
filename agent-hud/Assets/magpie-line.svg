@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="64" y="64" width="896" height="896" rx="205" fill="#F8F3E7"/>
+
+  <!-- branch (behind the bird) -->
+  <g fill="none" stroke="#242832" stroke-width="22" stroke-linecap="round">
+    <path d="M 190 880 L 858 880"/>
+  </g>
+
+  <!-- long tail behind the body -->
+  <g fill="none" stroke="#242832" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 448 676
+             C 366 706 282 744 200 780
+             C 180 788 176 808 196 814
+             C 274 806 358 780 432 744
+             C 452 734 458 700 448 676 Z"/>
+    <path d="M 412 720 C 348 748 286 776 232 800"/>
+  </g>
+
+  <!-- bird body + head, filled with the background so the tail base is hidden -->
+  <g fill="none" stroke="#242832" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#F8F3E7" d="M 742 332
+             C 790 340 818 352 826 368
+             C 818 384 790 394 744 400
+             C 724 452 700 500 676 556
+             C 650 616 620 664 576 700
+             C 536 732 486 740 446 726
+             C 420 718 406 690 412 660
+             C 430 600 450 520 470 440
+             C 490 360 500 300 520 260
+             C 546 204 610 180 660 198
+             C 706 214 730 260 734 300
+             C 738 314 740 324 742 332 Z"/>
+    <!-- folded wing hint -->
+    <path d="M 608 476 C 568 552 560 636 592 686"/>
+    <!-- legs down to the branch -->
+    <path d="M 512 716 L 512 880"/>
+    <path d="M 568 704 L 568 880"/>
+  </g>
+
+  <path d="M 744 332 C 790 340 818 352 826 368 C 818 384 790 394 744 400 Z" fill="#242832"/>
+  <circle cx="694" cy="302" r="13" fill="#242832"/>
+</svg>
