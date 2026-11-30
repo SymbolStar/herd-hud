@@ -11,6 +11,38 @@ enum NotificationSettings {
     }
 }
 
+/// Selectable completion chimes shipped in `Resources/Sounds`.
+enum NotificationSound: String, CaseIterable {
+    case magpieChirp = "magpie-chirp"
+    case chimeBell = "chime-bell"
+    case marimba = "marimba"
+    case sparkle = "sparkle"
+    case woodblock = "woodblock"
+
+    static let defaultsKey = "AgentHUD.notificationSound"
+
+    var title: String {
+        switch self {
+        case .magpieChirp: return "喜鹊啾啾"
+        case .chimeBell: return "双音铃"
+        case .marimba: return "木琴"
+        case .sparkle: return "星光"
+        case .woodblock: return "木块"
+        }
+    }
+
+    var bundleURL: URL? {
+        Bundle.main.url(forResource: rawValue, withExtension: "wav", subdirectory: "Sounds")
+    }
+
+    static var selected: NotificationSound {
+        get {
+            NotificationSound(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? "") ?? .magpieChirp
+        }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey) }
+    }
+}
+
 /// Delivers macOS Notification Center banners plus a system sound when a squad
 /// agent completes a turn.
 ///
@@ -91,7 +123,16 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    func playSelectedSound() {
+        playSound()
+    }
+
     private func playSound() {
+        let selected = NotificationSound.selected
+        if let url = selected.bundleURL, let sound = NSSound(contentsOf: url, byReference: true) {
+            sound.play()
+            return
+        }
         if let sound = NSSound(contentsOfFile: soundPath, byReference: true) {
             sound.play()
         }

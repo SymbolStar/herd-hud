@@ -429,6 +429,19 @@ do {
     checkEqual(SquadTransition.normalize("done"), "done", "done stays done")
 }
 
+// MARK: - Completion sounds
+
+section("sounds")
+do {
+    checkEqual(NotificationSound.allCases.count, 5, "five completion sounds ship")
+    checkEqual(
+        Set(NotificationSound.allCases.map { $0.title }).count,
+        NotificationSound.allCases.count,
+        "sound titles are unique"
+    )
+    checkEqual(NotificationSound(rawValue: "magpie-chirp"), .magpieChirp, "the chirp round-trips")
+}
+
 // MARK: - Result
 
 print("")

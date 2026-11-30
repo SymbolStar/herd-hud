@@ -6,9 +6,13 @@ All notable changes to Herd HUD are documented here.
 
 ### Added
 
-- **Squad logo** — the app icon and the completion toast now share a custom mark:
-  a four-node squad network on the indigo/blue gradient with a green check badge
-  (`agent-hud/Assets/AppIcon.svg` + generated `.icns`).
+- **Cartoon magpie logo** — the app icon and the completion toast now share a
+  cartoon magpie (black head/back, white belly and wing stripe, long white-tipped
+  tail, perched on a branch) with a green check badge on the toast
+  (`agent-hud/Assets/AppIcon.svg` + generated `.icns`/PNG).
+- **Completion sounds** — five custom chimes ship in
+  `agent-hud/Assets/Sounds` (喜鹊啾啾 / 双音铃 / 木琴 / 星光 / 木块). The menu-bar
+  **完成提示音** submenu previews and selects one; default is 喜鹊啾啾.
 - **Squad completion alerts** — the HUD watches the four `Brain 编队` sessions and
   fires one alert (title/body/role + system sound) when a member finishes a turn
   (working → idle/done, including the background `brain design` session from

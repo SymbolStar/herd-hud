@@ -72,6 +72,48 @@ final class ToastPresenter {
     }
 }
 
+/// The cartoon magpie from the app icon, with a small completion badge.
+struct MagpieLogoView: View {
+    var size: CGFloat = 34
+    var badge: Bool = true
+
+    private static let image: NSImage? = {
+        guard let url = Bundle.main.url(forResource: "AppIcon", withExtension: "png") else {
+            return nil
+        }
+        return NSImage(contentsOf: url)
+    }()
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Group {
+                if let image = Self.image {
+                    Image(nsImage: image)
+                        .resizable()
+                        .interpolation(.high)
+                } else {
+                    SquadLogoView(size: size)
+                }
+            }
+            .frame(width: size, height: size)
+
+            if badge {
+                Circle()
+                    .fill(Color(red: 0.19, green: 0.80, blue: 0.36))
+                    .frame(width: size * 0.42, height: size * 0.42)
+                    .overlay(
+                        Image(systemName: "checkmark")
+                            .font(.system(size: size * 0.21, weight: .bold))
+                            .foregroundStyle(Color.white)
+                    )
+                    .overlay(Circle().stroke(Color.black.opacity(0.25), lineWidth: 0.8))
+                    .offset(x: size * 0.06, y: size * 0.06)
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}
+
 /// Same mark as the app icon: a four-node squad (lead + three sides) on the
 /// HUD's indigo/blue gradient, with a green completion badge for alerts.
 struct SquadLogoView: View {
@@ -148,7 +190,7 @@ private struct ToastView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            SquadLogoView(size: 32)
+            MagpieLogoView(size: 34)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.system(size: 13, weight: .semibold))

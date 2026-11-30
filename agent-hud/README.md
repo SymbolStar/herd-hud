@@ -34,11 +34,13 @@ remote — as a status-bar companion.
   `~/.claude/sessions` — the HUD posts a completion notification with a system
   sound. The ad-hoc build is not allowed to use Notification Center
   (`Notifications are not allowed for this application`), so it falls back to an
-  in-app top-right toast + Glass sound. The toast uses the squad logo — a
-  four-node network (lead + three sides) on the indigo/blue app-icon gradient
-  with a green completion badge — and the same art is the app icon (`Assets/`):
+  in-app top-right toast. The toast and the app icon share a cartoon magpie —
+  black head/back, white belly and wing stripe, long white-tipped tail, perched
+  on a branch (`Assets/AppIcon.svg`) — with a green completion badge on the toast.
+  The completion chime is selectable (`喜鹊啾啾 / 双音铃 / 木琴 / 星光 / 木块`,
+  menu **完成提示音**, previewed on pick; default 喜鹊啾啾):
 
-![Squad logo](Assets/AppIcon-1024.png)
+![Magpie logo](Assets/AppIcon-1024.png)
   Menu: **编队完成通知** (on/off) and **测试完成通知**. `--notify-test` fires the
   test alert at launch.
 - **Data**: local Herdr unix socket (`session.snapshot`) every 2 s; remote

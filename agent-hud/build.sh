@@ -51,6 +51,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Stamp the Info.plist with the current version.
 cp "$ROOT/Info.plist" "$APP/Contents/Info.plist"
 cp "$ROOT/Assets/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+cp "$ROOT/Assets/AppIcon-256.png" "$APP/Contents/Resources/AppIcon.png"
+mkdir -p "$APP/Contents/Resources/Sounds"
+cp "$ROOT/Assets/Sounds/"*.wav "$APP/Contents/Resources/Sounds/"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP" >/dev/null 2>&1 || true

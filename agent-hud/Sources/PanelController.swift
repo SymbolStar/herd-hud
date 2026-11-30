@@ -269,6 +269,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var cancellable: AnyCancellable?
     private var layoutItems: [NSMenuItem] = []
     private var notificationItem: NSMenuItem?
+    private var soundItems: [NSMenuItem] = []
 
     init(store: AgentStore, panel: PanelController) {
         self.store = store
@@ -302,6 +303,17 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(notifications)
         notificationItem = notifications
         menu.addItem(withTitle: "测试完成通知", action: #selector(testNotification), keyEquivalent: "")
+        let soundMenu = NSMenu()
+        for sound in NotificationSound.allCases {
+            let item = NSMenuItem(title: sound.title, action: #selector(selectSound(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = sound.rawValue
+            soundMenu.addItem(item)
+            soundItems.append(item)
+        }
+        let soundParent = NSMenuItem(title: "完成提示音", action: nil, keyEquivalent: "")
+        soundParent.submenu = soundMenu
+        menu.addItem(soundParent)
         menu.addItem(.separator())
         menu.addItem(withTitle: "退出 Agent HUD", action: #selector(quit), keyEquivalent: "q")
         for item in menu.items where item.action != nil {
@@ -319,6 +331,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         layoutItems[0].state = store.layoutMode == .vertical ? .on : .off
         layoutItems[1].state = store.layoutMode == .horizontal ? .on : .off
         notificationItem?.state = NotificationSettings.enabled ? .on : .off
+        let selected = NotificationSound.selected.rawValue
+        for item in soundItems {
+            item.state = (item.representedObject as? String) == selected ? .on : .off
+        }
     }
 
     private func update(_ board: Board?) {
@@ -351,6 +367,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
     @objc private func testNotification() {
         NotificationPresenter.shared.test()
+    }
+    @objc private func selectSound(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let sound = NotificationSound(rawValue: raw) else { return }
+        NotificationSound.selected = sound
+        NotificationPresenter.shared.playSelectedSound()
+        HUDLog.write("notifications: sound=\(sound.rawValue)")
     }
     @objc private func useVerticalLayout() { store.setLayout(.vertical) }
     @objc private func useHorizontalLayout() { store.setLayout(.horizontal) }
