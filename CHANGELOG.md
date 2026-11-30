@@ -12,7 +12,9 @@ All notable changes to Herd HUD are documented here.
   `brian flow` (Brain 侧设计), `agent hub dev` (Her 侧接入) and `nexus dev`
   (Nexus / Core 侧), matched by session id first and by name as a fallback.
   Member rows also carry their role badge. Override via the plugin row's
-  `squads` config.
+  `squads` config. The card is drawn as an SVG architecture diagram: lead on
+  top, one branch per member, live status dots, and dashed edges to the runtime
+  interfaces each side owns (Nexus MCP / MQTT / Core).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions use [Semantic Versioning](https://semver.org/).
 

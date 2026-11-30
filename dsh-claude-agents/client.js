@@ -46,6 +46,7 @@ window.__ModuleLoader__.load({
       'squad.member': '成员',
       'squad.active': '活跃',
       'squad.missing': '未运行',
+      'squad.note': '连线 = Claude 跨会话 peer 消息 · 虚线 = 运行时接口（MCP / MQTT / Core）',
       'section.working': '工作中',
       'section.idle': '空闲',
       'section.other': '其他',
@@ -134,6 +135,7 @@ window.__ModuleLoader__.load({
       'squad.member': 'members',
       'squad.active': 'active',
       'squad.missing': 'not running',
+      'squad.note': 'Lines = cross-session peer messages · dashed = runtime interfaces (MCP / MQTT / Core)',
       'section.working': 'Working',
       'section.idle': 'Idle',
       'section.other': 'Other',
@@ -223,6 +225,11 @@ window.__ModuleLoader__.load({
 .dca-chip[data-clickable='true']:hover { background: var(--dsw-alias-bg-layer-2); }
 .dca-divider { width: 1px; height: 16px; background: var(--dsw-alias-border-l1); margin: 0 2px; }
 .dca-squad-list { display: flex; flex-direction: column; gap: 10px; }
+.dca-diagram-card { border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
+  border-radius: 12px; padding: 12px 14px; }
+.dca-diagram-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.dca-diagram { width: 100%; height: auto; display: block; }
+.dca-diagram-note { font-size: 11px; color: var(--dsw-alias-label-secondary); margin: 2px 0 6px; }
 .dca-squad { border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
   border-radius: 12px; padding: 11px 14px; }
 .dca-squad-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -452,6 +459,211 @@ window.__ModuleLoader__.load({
       return h('span', { className: 'dca-status', 'data-status': props.status }, t(labelKey || 'status.unknown'));
     }
 
+    function squadStatusLabel(status) {
+      const key = {
+        working: 'status.working',
+        blocked: 'status.blocked',
+        idle: 'status.idle',
+        done: 'status.done',
+        missing: 'squad.missing',
+      }[status];
+      return key ? t(key) : status;
+    }
+
+    function squadStatusColor(status) {
+      switch (status) {
+        case 'working': return 'var(--dsw-alias-state-success-primary)';
+        case 'blocked': return 'var(--dsw-alias-state-warn-primary)';
+        case 'done': return 'var(--dsw-alias-brand-primary)';
+        case 'missing': return 'var(--dsw-alias-border-l1)';
+        default: return 'var(--dsw-alias-state-idle-primary)';
+      }
+    }
+
+    function diagramName(member) {
+      const name = String(member.name || '').replace(/ · pid \d+$/, '');
+      return name.length > 22 ? `${name.slice(0, 21)}…` : name;
+    }
+
+    function DiagramNode(props) {
+      const member = props.member;
+      const status = member.present ? member.status : 'missing';
+      const color = squadStatusColor(status);
+      const lead = Boolean(member.lead);
+      return h(
+        'g',
+        { transform: `translate(${props.x},${props.y})` },
+        h('title', null, `${member.name} · ${member.role || ''} · ${squadStatusLabel(status)}`),
+        h('rect', {
+          width: 200,
+          height: 72,
+          rx: 12,
+          style: {
+            fill: 'var(--dsw-alias-bg-layer-1)',
+            stroke: lead ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-border-l1)',
+            strokeWidth: lead ? 1.5 : 1,
+            strokeDasharray: member.present ? 'none' : '5 4',
+          },
+        }),
+        h('circle', { cx: 16, cy: 22, r: 5, style: { fill: color } }),
+        h(
+          'text',
+          { x: 28, y: 26, style: { fill: 'var(--dsw-alias-label-primary)', fontSize: 13, fontWeight: 600 } },
+          diagramName(member),
+        ),
+        lead
+          ? h(
+              'text',
+              {
+                x: 188,
+                y: 26,
+                textAnchor: 'end',
+                style: { fill: 'var(--dsw-alias-brand-primary)', fontSize: 10, fontWeight: 600 },
+              },
+              '负责人',
+            )
+          : null,
+        h(
+          'text',
+          { x: 14, y: 48, style: { fill: 'var(--dsw-alias-label-secondary)', fontSize: 11 } },
+          member.role || '',
+        ),
+        h(
+          'text',
+          { x: 14, y: 64, style: { fill: color, fontSize: 11, fontWeight: 600 } },
+          squadStatusLabel(status),
+        ),
+      );
+    }
+
+    function DiagramTile(props) {
+      return h(
+        'g',
+        { transform: `translate(${props.x},${props.y})` },
+        h('rect', {
+          width: 200,
+          height: 58,
+          rx: 10,
+          style: {
+            fill: 'var(--dsw-alias-bg-layer-2)',
+            stroke: 'var(--dsw-alias-border-l1)',
+            strokeWidth: 1,
+            strokeDasharray: '4 4',
+          },
+        }),
+        h(
+          'text',
+          { x: 12, y: 24, style: { fill: 'var(--dsw-alias-label-primary)', fontSize: 12, fontWeight: 600 } },
+          props.title,
+        ),
+        h(
+          'text',
+          { x: 12, y: 42, style: { fill: 'var(--dsw-alias-label-secondary)', fontSize: 10.5 } },
+          props.subtitle,
+        ),
+      );
+    }
+
+    function DiagramEdge(props) {
+      return h('path', {
+        d: props.d,
+        style: {
+          fill: 'none',
+          stroke: props.color || 'var(--dsw-alias-border-l1)',
+          strokeWidth: props.width || 1.2,
+          strokeDasharray: props.dashed ? '5 4' : 'none',
+        },
+      });
+    }
+
+    function SquadDiagram(props) {
+      const squad = props.squad;
+      const members = Array.isArray(squad.members) ? squad.members : [];
+      const lead = members.find((member) => member.lead) || members[0];
+      const rest = members.filter((member) => member !== lead).slice(0, 3);
+      const xs = [60, 380, 700];
+      const leadX = 380;
+      const leadY = 14;
+      const branchY = 170;
+      const tileY = 330;
+
+      const infra = [
+        { title: 'svc/brain-weekly', subtitle: 'Brain 服务 · Nexus A2A', edge: 'MCP ask', edgeColor: 'var(--dsw-alias-state-success-primary)' },
+        { title: 'Her fleet', subtitle: 'Her 运行时 · MQTT', edge: 'MQTT', edgeColor: 'var(--dsw-alias-state-success-primary)' },
+        { title: 'Nexus Core', subtitle: 'Core / 部署 · PR', edge: 'Core / PR', edgeColor: 'var(--dsw-alias-state-warn-primary)' },
+      ];
+
+      const edges = [];
+      rest.forEach((member, index) => {
+        const x = xs[index] + 100;
+        const d = index === 1
+          ? `M${leadX + 100},${leadY + 64} L${x},${branchY}`
+          : `M${leadX + 100},${leadY + 64} C${leadX + 100},${leadY + 120} ${x},${branchY - 46} ${x},${branchY}`;
+        edges.push(h(DiagramEdge, { key: `lead-${index}`, d }));
+      });
+
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 960 470',
+          className: 'dca-diagram',
+          role: 'img',
+          'aria-label': `${squad.name} architecture`,
+        },
+        h('text', {
+          x: 480,
+          y: leadY - 1,
+          textAnchor: 'middle',
+          style: { fill: 'var(--dsw-alias-label-secondary)', fontSize: 10 },
+        }, ''),
+        ...edges,
+        rest.map((member, index) =>
+          h(DiagramNode, { key: member.name + index, member, x: xs[index], y: branchY }),
+        ),
+        rest.map((member, index) =>
+          h(DiagramEdge, {
+            key: `infra-${index}`,
+            d: `M${xs[index] + 100},${branchY + 72} L${xs[index] + 100},${tileY}`,
+            dashed: true,
+          }),
+        ),
+        rest.map((member, index) =>
+          h(
+            'text',
+            {
+              key: `label-${index}`,
+              x: xs[index] + 100 + 8,
+              y: branchY + 72 + 30,
+              style: { fill: 'var(--dsw-alias-label-secondary)', fontSize: 10 },
+            },
+            infra[index].edge,
+          ),
+        ),
+        infra.map((item, index) =>
+          h(DiagramTile, { key: item.title, title: item.title, subtitle: item.subtitle, x: xs[index], y: tileY }),
+        ),
+        lead
+          ? h(DiagramNode, { key: 'lead', member: lead, x: leadX, y: leadY })
+          : null,
+        h(
+          'g',
+          { transform: 'translate(60,442)' },
+          ['working', 'blocked', 'idle', 'done', 'missing'].map((status, index) =>
+            h(
+              'g',
+              { key: status, transform: `translate(${index * 118},0)` },
+              h('circle', { cx: 5, cy: -4, r: 4, style: { fill: squadStatusColor(status) } }),
+              h(
+                'text',
+                { x: 14, y: 0, style: { fill: 'var(--dsw-alias-label-secondary)', fontSize: 10.5 } },
+                squadStatusLabel(status),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     function SquadSection(props) {
       return h(
         'section',
@@ -468,39 +680,21 @@ window.__ModuleLoader__.load({
           props.squads.map((squad) =>
             h(
               'div',
-              { key: squad.id, className: 'dca-squad' },
+              { key: squad.id, className: 'dca-diagram-card' },
               h(
                 'div',
-                { className: 'dca-squad-head' },
+                { className: 'dca-diagram-head' },
                 h('span', { className: 'dca-squad-title' }, squad.name),
                 h(
                   'span',
                   { className: 'dca-squad-meta' },
-                  `${(squad.members || []).filter((member) => member.present).length}/${(squad.members || []).length} ` +
-                    `${t('squad.member')} · ${(squad.members || []).filter((member) => member.present && (member.status === 'working' || member.status === 'blocked')).length} ${t('squad.active')}`,
+                  `负责人 ${squad.lead || '—'} · ` +
+                    `${(squad.members || []).filter((member) => member.present).length}/${(squad.members || []).length} ${t('squad.member')} · ` +
+                    `${(squad.members || []).filter((member) => member.present && (member.status === 'working' || member.status === 'blocked')).length} ${t('squad.active')}`,
                 ),
               ),
-              h(
-                'div',
-                { className: 'dca-squad-members' },
-                (squad.members || []).map((member) =>
-                  h(
-                    'span',
-                    {
-                      key: `${member.sessionId || member.name}`,
-                      className: 'dca-member',
-                      'data-present': member.present ? 'true' : 'false',
-                      'data-lead': member.lead ? 'true' : 'false',
-                      title: member.key || member.sessionId || member.name,
-                    },
-                    h('span', { className: 'dca-member-dot', 'data-status': member.present ? member.status : 'missing' }),
-                    h('span', { className: 'dca-member-name' }, member.name),
-                    member.role ? h('span', { className: 'dca-member-role' }, member.role) : null,
-                    member.lead ? h('span', { className: 'dca-member-lead' }, t('squad.lead')) : null,
-                    !member.present ? h('span', { className: 'dca-member-missing' }, t('squad.missing')) : null,
-                  ),
-                ),
-              ),
+              h('div', { className: 'dca-diagram-note' }, t('squad.note')),
+              h(SquadDiagram, { squad }),
             ),
           ),
         ),

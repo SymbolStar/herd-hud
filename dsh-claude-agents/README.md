@@ -52,8 +52,16 @@ Non-Herdr Claude processes are read-only.
 ## Squads
 
 A squad groups agents that work one contract together and marks the lead. The
-board draws a squad card above the status sections, and each member's row shows
-its role badge.
+board draws a **squad architecture diagram** above the status sections — lean,
+branch nodes with live status dots, the member roles, and the runtime interfaces
+each side owns (MCP / MQTT / Core). Each member's row also carries its role badge.
+
+![Squad architecture example](squad-architecture.png)
+
+*Example rendering; statuses and names are live in the board.*
+
+Edges are Claude's same-machine cross-session peer messages; dashed edges are the
+runtime interfaces (Nexus MCP, MQTT, Core API).
 
 Built-in squad (`Brain 编队`), matched by stable session id first and by name as a
 fallback, so renames keep working:
