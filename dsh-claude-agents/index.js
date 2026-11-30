@@ -35,6 +35,43 @@ const MAX_TEXT_CHARS = 8000;
 const MAX_KEY_LEN = 200;
 const MAX_AGENTS = 200;
 const ALLOWED_KEYS = new Set(['enter', 'esc']);
+
+/**
+ * Known agent squad(s). `brain design` coordinates the work; the other three own
+ * one side of the contract each. Sessions are matched by id first (renames keep
+ * working), then by any of the listed names. Override with the plugin row's
+ * `squads` config.
+ */
+const DEFAULT_SQUADS = [
+  {
+    id: 'brain-flow',
+    name: 'Brain 编队',
+    lead: 'brain design',
+    members: [
+      {
+        role: '负责人 · 统筹 / 契约',
+        lead: true,
+        sessionId: 'cefa7b99-ecd9-4e49-aa86-276bd282aae8',
+        names: ['brain design'],
+      },
+      {
+        role: 'Brain 侧设计',
+        sessionId: '54bf2f2c-c8e9-4550-9be9-b51c9d7c8a1f',
+        names: ['brian flow', 'brain flow'],
+      },
+      {
+        role: 'Her 侧接入',
+        sessionId: 'da678041-06ef-4da0-8229-c60d4cc8fda1',
+        names: ['agent hub dev'],
+      },
+      {
+        role: 'Nexus / Core 侧',
+        sessionId: '1d256859-4792-4382-a908-2e283406ba64',
+        names: ['nexus dev'],
+      },
+    ],
+  },
+];
 const MACHINE_REFRESH_MS = 15_000;
 const MACHINE_INIT_RETRY_MS = 60_000;
 
@@ -663,6 +700,7 @@ export function mergeBoard({ claude, herdr, machines, now }) {
 
   agents.sort(compareAgents);
   disambiguateNames(agents);
+  const squads = attachSquads(agents, squadDefinitions());
 
   const counts = {
     total: agents.length,
@@ -698,6 +736,7 @@ export function mergeBoard({ claude, herdr, machines, now }) {
       agentCount: machine.agentCount || 0,
     })),
     counts,
+    squads,
     agents: agents.slice(0, MAX_AGENTS),
     notes: Array.isArray(claude && claude.notes) ? claude.notes : [],
   };
@@ -716,6 +755,72 @@ function disambiguateNames(agents) {
     const suffix = agent.paneId || (agent.pid ? `pid ${agent.pid}` : agent.sessionShort);
     if (suffix) agent.name = `${agent.name} · ${suffix}`;
   }
+}
+
+/**
+ * Resolve squad members against the live board and stamp each matched agent
+ * with its role. Returns a display summary even when a member is not running.
+ */
+function attachSquads(agents, squads) {
+  if (!Array.isArray(squads) || squads.length === 0) return [];
+  const bySession = new Map();
+  const byName = new Map();
+  for (const agent of agents) {
+    if (agent.sessionId) bySession.set(String(agent.sessionId), agent);
+    const key = squadNameKey(agent.name);
+    if (!key) continue;
+    const list = byName.get(key) || [];
+    list.push(agent);
+    byName.set(key, list);
+  }
+
+  const summaries = [];
+  for (const definition of squads) {
+    const members = [];
+    for (const member of definition.members || []) {
+      let matched = member.sessionId ? bySession.get(String(member.sessionId)) : null;
+      if (!matched) {
+        const candidates = [];
+        for (const name of [member.name, ...(member.names || [])]) {
+          const key = squadNameKey(name);
+          if (key) candidates.push(...(byName.get(key) || []));
+        }
+        // Prefer a controllable (Herdr) row when names collide across sessions.
+        matched = candidates.find((agent) => agent.control) || candidates[0] || null;
+      }
+      const entry = {
+        role: member.role || null,
+        lead: Boolean(member.lead),
+        present: Boolean(matched),
+        name: matched ? matched.name : (member.names?.[0] || member.name || '未运行'),
+        sessionId: (matched && matched.sessionId) || member.sessionId || null,
+        key: matched ? matched.key : null,
+        status: matched ? matched.status : 'missing',
+        readable: matched ? Boolean(matched.control && matched.control.readable) : false,
+      };
+      members.push(entry);
+      if (matched) {
+        matched.squad = {
+          id: definition.id,
+          name: definition.name,
+          role: member.role || null,
+          lead: Boolean(member.lead),
+        };
+      }
+    }
+    summaries.push({
+      id: definition.id,
+      name: definition.name,
+      lead: definition.lead || null,
+      members,
+    });
+  }
+  return summaries;
+}
+
+function squadNameKey(value) {
+  if (typeof value !== 'string' || !value) return '';
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 function compareAgents(left, right) {
@@ -886,6 +991,12 @@ export function machineLabels() {
   const env = process.env.DSH_CLAUDE_AGENTS_MACHINES;
   if (typeof env === 'string' && env.trim()) return env.split(',').map((label) => label.trim()).filter(Boolean);
   return [...DEFAULT_MACHINE_LABELS];
+}
+
+/** Squad definitions: plugin config `squads` overrides the built-in squad. */
+export function squadDefinitions() {
+  const configured = pluginConfig.squads;
+  return Array.isArray(configured) ? configured : DEFAULT_SQUADS;
 }
 
 /** Test hook: replace the machine set and/or the remote client factory. */

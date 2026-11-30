@@ -41,6 +41,11 @@ window.__ModuleLoader__.load({
       'summary.other': '其他',
       'summary.readOnly': '只读',
       'section.blocked': '等待确认',
+      'squad.section': '编队',
+      'squad.lead': '负责人',
+      'squad.member': '成员',
+      'squad.active': '活跃',
+      'squad.missing': '未运行',
       'section.working': '工作中',
       'section.idle': '空闲',
       'section.other': '其他',
@@ -124,6 +129,11 @@ window.__ModuleLoader__.load({
       'summary.other': 'Other',
       'summary.readOnly': 'Read-only',
       'section.blocked': 'Waiting for confirmation',
+      'squad.section': 'Squad',
+      'squad.lead': 'Lead',
+      'squad.member': 'members',
+      'squad.active': 'active',
+      'squad.missing': 'not running',
       'section.working': 'Working',
       'section.idle': 'Idle',
       'section.other': 'Other',
@@ -212,6 +222,28 @@ window.__ModuleLoader__.load({
 .dca-chip[data-clickable='true'] { cursor: pointer; }
 .dca-chip[data-clickable='true']:hover { background: var(--dsw-alias-bg-layer-2); }
 .dca-divider { width: 1px; height: 16px; background: var(--dsw-alias-border-l1); margin: 0 2px; }
+.dca-squad-list { display: flex; flex-direction: column; gap: 10px; }
+.dca-squad { border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
+  border-radius: 12px; padding: 11px 14px; }
+.dca-squad-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.dca-squad-title { font-size: 13px; font-weight: 600; }
+.dca-squad-meta { font-size: 11px; color: var(--dsw-alias-label-secondary); }
+.dca-squad-members { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dca-member { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 9px;
+  border-radius: 999px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); }
+.dca-member[data-present='false'] { opacity: 0.55; }
+.dca-member[data-lead='true'] { border-color: var(--dsw-alias-brand-primary); }
+.dca-member-dot { width: 7px; height: 7px; border-radius: 999px; flex: none;
+  background: var(--dsw-alias-state-idle-primary); }
+.dca-member-dot[data-status='working'] { background: var(--dsw-alias-state-success-primary); }
+.dca-member-dot[data-status='blocked'] { background: var(--dsw-alias-state-warn-primary); }
+.dca-member-dot[data-status='missing'] { background: var(--dsw-alias-border-l1); }
+.dca-member-name { font-weight: 600; }
+.dca-member-role { font-size: 11px; color: var(--dsw-alias-label-secondary); }
+.dca-member-lead { font-size: 10px; font-weight: 600; color: var(--dsw-alias-brand-primary); }
+.dca-member-missing { font-size: 10px; color: var(--dsw-alias-label-secondary); }
+.dca-badge[data-squad='true'] { color: var(--dsw-alias-brand-primary);
+  border-color: var(--dsw-alias-brand-primary); }
 .dca-section { margin-top: 22px; }
 .dca-section-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .dca-section-title { font-size: 13px; font-weight: 600; }
@@ -420,6 +452,61 @@ window.__ModuleLoader__.load({
       return h('span', { className: 'dca-status', 'data-status': props.status }, t(labelKey || 'status.unknown'));
     }
 
+    function SquadSection(props) {
+      return h(
+        'section',
+        { className: 'dca-section' },
+        h(
+          'div',
+          { className: 'dca-section-head' },
+          h('span', { className: 'dca-section-title' }, t('squad.section')),
+          h('span', { className: 'dca-section-count' }, String(props.squads.length)),
+        ),
+        h(
+          'div',
+          { className: 'dca-squad-list' },
+          props.squads.map((squad) =>
+            h(
+              'div',
+              { key: squad.id, className: 'dca-squad' },
+              h(
+                'div',
+                { className: 'dca-squad-head' },
+                h('span', { className: 'dca-squad-title' }, squad.name),
+                h(
+                  'span',
+                  { className: 'dca-squad-meta' },
+                  `${(squad.members || []).filter((member) => member.present).length}/${(squad.members || []).length} ` +
+                    `${t('squad.member')} · ${(squad.members || []).filter((member) => member.present && (member.status === 'working' || member.status === 'blocked')).length} ${t('squad.active')}`,
+                ),
+              ),
+              h(
+                'div',
+                { className: 'dca-squad-members' },
+                (squad.members || []).map((member) =>
+                  h(
+                    'span',
+                    {
+                      key: `${member.sessionId || member.name}`,
+                      className: 'dca-member',
+                      'data-present': member.present ? 'true' : 'false',
+                      'data-lead': member.lead ? 'true' : 'false',
+                      title: member.key || member.sessionId || member.name,
+                    },
+                    h('span', { className: 'dca-member-dot', 'data-status': member.present ? member.status : 'missing' }),
+                    h('span', { className: 'dca-member-name' }, member.name),
+                    member.role ? h('span', { className: 'dca-member-role' }, member.role) : null,
+                    member.lead ? h('span', { className: 'dca-member-lead' }, t('squad.lead')) : null,
+                    !member.present ? h('span', { className: 'dca-member-missing' }, t('squad.missing')) : null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     function Card(props) {
       const { agent, now, expanded, sending, result, onToggleCompose, onSend, composerText, setComposerText,
         onOpenOutput, keysConfirm, onAskKeys, onCancelKeys, onSendKey } = props;
@@ -443,6 +530,10 @@ window.__ModuleLoader__.load({
           agent.kind && (agent.kind === 'bg' || agent.source === 'claude')
             ? h('span', { className: 'dca-badge', 'data-muted': 'true' },
                 agent.kind === 'bg' ? t('kind.bg') : t('kind.interactive'))
+            : null,
+          agent.squad
+            ? h('span', { className: 'dca-badge', 'data-squad': 'true', title: agent.squad.name },
+                agent.squad.lead ? t('squad.lead') : (agent.squad.role || agent.squad.name))
             : null,
           h(StatusText, { status: agent.status }),
           control ? null : h('span', { className: 'dca-badge', 'data-muted': 'true' }, t('label.readOnly')),
@@ -882,6 +973,9 @@ window.__ModuleLoader__.load({
                   : null,
                 visible.length === 0 ? h('div', { className: 'dca-empty' }, t('state.empty')) : null,
               )
+            : null,
+          data && Array.isArray(data.squads) && data.squads.length > 0
+            ? h(SquadSection, { squads: data.squads })
             : null,
           data ? renderSection('blocked', 'section.blocked') : null,
           data ? renderSection('working', 'section.working') : null,

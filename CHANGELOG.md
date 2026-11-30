@@ -1,6 +1,18 @@
 # Changelog
 
 All notable changes to Herd HUD are documented here.
+
+## [Unreleased]
+
+### Added
+
+- **Squad view** — the DSH board renders a squad card above the agent sections:
+  a lead, one role per member, live status dots, and `未运行` placeholders for
+  stopped sessions. The built-in `Brain 编队` groups `brain design` (负责人),
+  `brian flow` (Brain 侧设计), `agent hub dev` (Her 侧接入) and `nexus dev`
+  (Nexus / Core 侧), matched by session id first and by name as a fallback.
+  Member rows also carry their role badge. Override via the plugin row's
+  `squads` config.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions use [Semantic Versioning](https://semver.org/).
 

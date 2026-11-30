@@ -49,6 +49,37 @@ Every card backed by a Herdr agent — local or remote — gets a composer:
 
 Non-Herdr Claude processes are read-only.
 
+## Squads
+
+A squad groups agents that work one contract together and marks the lead. The
+board draws a squad card above the status sections, and each member's row shows
+its role badge.
+
+Built-in squad (`Brain 编队`), matched by stable session id first and by name as a
+fallback, so renames keep working:
+
+| member | role |
+|---|---|
+| brain design | 负责人 · 统筹 / 契约 |
+| brian flow | Brain 侧设计 |
+| agent hub dev | Her 侧接入 |
+| nexus dev | Nexus / Core 侧 |
+
+A member that is not currently running stays visible as `未运行`. Override or add
+squads through the plugin row config:
+
+```yaml
+- id: claude-agents
+  config:
+    squads:
+      - id: my-squad
+        name: My squad
+        lead: lead-agent
+        members:
+          - { role: Lead, lead: true, sessionId: "<uuid>", names: ["lead-agent"] }
+          - { role: Side A, sessionId: "<uuid>", names: ["side-a"] }
+```
+
 ## Routes (all gated by the DSH connection service)
 
 | Route | Purpose |

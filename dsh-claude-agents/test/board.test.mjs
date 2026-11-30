@@ -391,6 +391,75 @@ try {
   assert.equal(piBoard.agents.find((agent) => agent.key === 'w5:p2').name, 'home / gongchenhao', 'unnamed pi falls back to workspace/cwd');
   assert.equal(piBoard.counts.pi, 2);
 
+  // ── 2c. squad: brain design leads the two-sided contract team
+  const squadSessions = [
+    {
+      sessionId: 'cefa7b99-ecd9-4e49-aa86-276bd282aae8',
+      name: 'brain design',
+      status: 'busy',
+      kind: 'bg',
+      cwd: '/Users/me/autolink-nexus',
+      pid: 1001,
+    },
+    {
+      sessionId: '54bf2f2c-c8e9-4550-9be9-b51c9d7c8a1f',
+      name: 'brian flow',
+      status: 'busy',
+      kind: 'interactive',
+      cwd: '/Users/me/her-brain',
+      pid: 1002,
+    },
+    {
+      sessionId: 'da678041-06ef-4da0-8229-c60d4cc8fda1',
+      name: 'agent hub dev',
+      status: 'idle',
+      kind: 'interactive',
+      cwd: '/Users/me/autolink-nexus',
+      pid: 1003,
+    },
+    {
+      sessionId: '1d256859-4792-4382-a908-2e283406ba64',
+      name: 'nexus dev',
+      status: 'idle',
+      kind: 'bg',
+      cwd: '/Users/me/carher-runtime',
+      pid: 1004,
+    },
+  ];
+  const squadBoard = mergeBoard({
+    claude: { sessions: squadSessions, notes: [] },
+    herdr: { available: false, protocol: null, version: null, snapshot: null, error: null },
+    now,
+  });
+  assert.equal(squadBoard.squads.length, 1);
+  const squad = squadBoard.squads[0];
+  assert.equal(squad.name, 'Brain 编队');
+  assert.equal(squad.members.length, 4);
+  assert.equal(squad.members.filter((member) => member.present).length, 4);
+  assert.equal(squad.members[0].lead, true);
+  assert.equal(squad.members[0].role, '负责人 · 统筹 / 契约');
+  assert.equal(squad.members[1].role, 'Brain 侧设计');
+  assert.equal(squad.members[2].role, 'Her 侧接入');
+  assert.equal(squad.members[3].role, 'Nexus / Core 侧');
+  const leadRow = squadBoard.agents.find((agent) => agent.sessionId === squadSessions[0].sessionId);
+  assert.equal(leadRow.squad.lead, true);
+  const brainSideRow = squadBoard.agents.find((agent) => agent.sessionId === squadSessions[1].sessionId);
+  assert.equal(brainSideRow.squad.role, 'Brain 侧设计');
+
+  // A renamed session still resolves by id; a stopped one shows as not running.
+  const renamed = mergeBoard({
+    claude: {
+      sessions: [{ ...squadSessions[1], name: 'brain flow renamed' }],
+      notes: [],
+    },
+    herdr: { available: false, protocol: null, version: null, snapshot: null, error: null },
+    now,
+  });
+  assert.equal(renamed.squads[0].members[1].present, true);
+  assert.equal(renamed.squads[0].members[1].name, 'brain flow renamed');
+  assert.equal(renamed.squads[0].members[0].present, false);
+  assert.equal(renamed.squads[0].members[2].present, false);
+
   // ── 3. routes
   resetCaches();
   const { ctx, routes, state } = makeCtx();

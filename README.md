@@ -22,7 +22,7 @@ SSH credentials or touches agent processes behind your back.
 |---|---|
 | macOS HUD | 160 pt right-edge column or 42 pt top strip; live status dots, the 10 most recently active agents (`最近10 / 全部`), click → Herdr pane |
 | Menu bar | `◉N` running agents (`⚠︎M` waiting for confirmation); show/hide, layout, refresh, quit |
-| DSH board | Type/machine filters, blocked → working → idle grouping, output viewer, send message, remote machines via `herdr --machine` |
+| DSH board | Type/machine filters, a squad card (lead + member roles), blocked → working → idle grouping, output viewer, send message, remote machines via `herdr --machine` |
 
 ## Architecture
 
