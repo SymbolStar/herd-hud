@@ -36,7 +36,9 @@ remote — as a status-bar companion.
   (`Notifications are not allowed for this application`), so it falls back to an
   in-app top-right toast + Glass sound. The toast uses the squad logo — a
   four-node network (lead + three sides) on the indigo/blue app-icon gradient
-  with a green completion badge — and the same art is the app icon (`Assets/`).
+  with a green completion badge — and the same art is the app icon (`Assets/`):
+
+![Squad logo](Assets/AppIcon-1024.png)
   Menu: **编队完成通知** (on/off) and **测试完成通知**. `--notify-test` fires the
   test alert at launch.
 - **Data**: local Herdr unix socket (`session.snapshot`) every 2 s; remote
