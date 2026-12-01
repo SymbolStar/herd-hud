@@ -442,6 +442,45 @@ do {
     checkEqual(NotificationSound(rawValue: "magpie-chirp"), .magpieChirp, "the chirp round-trips")
 }
 
+// MARK: - Squad status
+
+section("squad status")
+do {
+    let ids = SquadDefinition.members.map { $0.sessionId }
+    let rows = [
+        AgentRow(id: "w2:pY", name: "brian flow", kind: "claude", status: "working",
+                 machine: nil, paneId: "w2:pY", cwd: "/tmp/her-brain", sessionId: ids[1],
+                 workspace: "w2", activitySeq: 3, lastActiveAt: Date(timeIntervalSince1970: 1_000)),
+        AgentRow(id: "w2:pJ", name: "agent hub dev", kind: "claude", status: "idle",
+                 machine: nil, paneId: "w2:pJ", cwd: "/tmp/autolink-nexus", sessionId: ids[2],
+                 workspace: "w2", activitySeq: 2, lastActiveAt: Date(timeIntervalSince1970: 900)),
+        AgentRow(id: "wJ:p1", name: "nexus dev", kind: "claude", status: "done",
+                 machine: nil, paneId: "wJ:p1", cwd: "/tmp/carher-runtime", sessionId: ids[3],
+                 workspace: "wJ", activitySeq: 1, lastActiveAt: Date(timeIntervalSince1970: 800)),
+    ]
+    let registry = [
+        ids[0]: ClaudeSessionInfo(
+            sessionId: ids[0], name: "brain design", status: "busy",
+            updatedAt: Date(timeIntervalSince1970: 1_100)
+        ),
+    ]
+    let squads = SquadBuilder.build(rows: rows, registry: registry)
+    checkEqual(squads.count, 1, "one squad is built")
+    checkEqual(squads[0].presentCount, 4, "all four members resolve")
+    let lead = squads[0].members.first { $0.isLead }
+    checkEqual(lead?.sessionId, ids[0], "brain design is the lead")
+    checkEqual(lead?.status, "working", "registry busy maps to working")
+    check(lead?.paneId == nil, "the background lead has no Herdr pane")
+    let nexus = squads[0].members.first { $0.sessionId == ids[3] }
+    checkEqual(nexus?.status, "done", "a Herdr row status is used as-is")
+    check(nexus?.paneId == "wJ:p1", "pane id is kept for click-to-jump")
+
+    let partial = SquadBuilder.build(rows: rows, registry: [:])
+    let missingLead = partial[0].members.first { $0.isLead }
+    checkEqual(missingLead?.present, false, "an absent lead is marked missing")
+    checkEqual(missingLead?.status, "missing", "absent member status is missing")
+}
+
 // MARK: - Result
 
 print("")

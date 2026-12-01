@@ -6,6 +6,11 @@ All notable changes to Herd HUD are documented here.
 
 ### Added
 
+- **Live squad view** — the HUD side column gets a collapsible **编队** section
+  drawn as an architecture tree (lead `brain design` → `brian flow` / `agent hub
+  dev` / `nexus dev`) with roles and live statuses, plus matching chips in the
+  top strip. Statuses come from Herdr rows and `~/.claude/sessions` for the
+  background sessions; clicking a pane-hosted member jumps to Herdr.
 - **Settings window** — a gear button in the HUD (and the menu-bar `设置…` item)
   opens a settings window where you can pick and preview the completion sound and
   toggle squad completion alerts.

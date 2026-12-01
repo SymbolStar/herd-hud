@@ -405,12 +405,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         status = StatusItemController(store: store, panel: panel)
         boardCancellable = store.$board.sink { board in
             guard let board else { return }
-            let signature = "\(board.counts.total)/\(board.counts.working)/\(board.counts.blocked)/\(board.counts.remote)"
+            let squad = board.squads.first
+            let signature = "\(board.counts.total)/\(board.counts.working)/\(board.counts.blocked)/\(board.counts.remote)/\(squad?.presentCount ?? -1)/\(squad?.activeCount ?? -1)"
             guard signature != self.lastBoardSignature else { return }
             self.lastBoardSignature = signature
+            let squadText = squad.map { " squad=\($0.presentCount)/\($0.members.count) active=\($0.activeCount)" } ?? ""
             HUDLog.write(
                 "board total=\(board.counts.total) working=\(board.counts.working) " +
-                "blocked=\(board.counts.blocked) remote=\(board.counts.remote)"
+                "blocked=\(board.counts.blocked) remote=\(board.counts.remote)\(squadText)"
             )
         }
         store.start()

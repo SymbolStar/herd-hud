@@ -63,6 +63,8 @@ struct Board: Codable {
     var generatedAt: Date
     var version: String?
     var hudVersion: String?
+    /// Live squad topology; empty when no squad is defined.
+    var squads: [SquadStatus] = []
 }
 
 struct RemoteState {
@@ -82,6 +84,7 @@ enum BoardBuilder {
         localError: String?,
         remote: [String: RemoteState],
         activity: [String: Date] = [:],
+        registry: [String: ClaudeSessionInfo] = [:],
         now: Date = Date()
     ) -> Board {
         var rows: [AgentRow] = []
@@ -113,6 +116,7 @@ enum BoardBuilder {
 
         rows.sort(by: rowOrder)
         disambiguate(&rows)
+        let squads = SquadBuilder.build(rows: rows, registry: registry)
 
         var counts = Counts()
         counts.total = rows.count
@@ -137,7 +141,8 @@ enum BoardBuilder {
             herdrError: local == nil ? (localError ?? "Herdr 未运行") : nil,
             generatedAt: now,
             version: local?.version,
-            hudVersion: BuildInfo.summary
+            hudVersion: BuildInfo.summary,
+            squads: squads
         )
     }
 
@@ -272,6 +277,7 @@ final class AgentStore: ObservableObject {
     private var activityDirty = false
     private var activitySavedAt = Date.distantPast
     private var claudeActivity: [String: Date] = [:]
+    private var claudeSessions: [String: ClaudeSessionInfo] = [:]
     private var claudeActivityReadAt = Date.distantPast
     private static let activityKey = "AgentHUD.activity.v1"
     private static let collapsedKey = "AgentHUD.collapsed"
@@ -311,6 +317,7 @@ final class AgentStore: ObservableObject {
             return
         }
         var mapping: [String: Date] = [:]
+        var sessions: [String: ClaudeSessionInfo] = [:]
         for file in files where file.pathExtension == "json" {
             guard let data = try? Data(contentsOf: file),
                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -319,8 +326,15 @@ final class AgentStore: ObservableObject {
                 continue
             }
             mapping[sessionId] = Date(timeIntervalSince1970: updatedMs / 1000)
+            sessions[sessionId] = ClaudeSessionInfo(
+                sessionId: sessionId,
+                name: object["name"] as? String ?? "",
+                status: object["status"] as? String ?? "idle",
+                updatedAt: mapping[sessionId]
+            )
         }
         claudeActivity = mapping
+        claudeSessions = sessions
     }
 
     // MARK: persisted activity
@@ -573,6 +587,7 @@ final class AgentStore: ObservableObject {
             localError: cachedLocalError,
             remote: remote,
             activity: lastActive,
+            registry: claudeSessions,
             now: now
         )
         squadWatcher.observe(board: board, now: now)
@@ -611,7 +626,8 @@ enum DumpMode {
             config: config,
             local: localSnapshot,
             localError: localError,
-            remote: remote
+            remote: remote,
+            registry: ClaudeRegistry.load()
         )
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601

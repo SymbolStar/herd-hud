@@ -28,6 +28,13 @@ remote — as a status-bar companion.
 - **Menu bar**: `◉N` running count (plus `⚠︎M` when agents are waiting for
   confirmation). Menu: show/hide panel, move to the screen under the pointer,
   refresh, quit.
+- **Live squad view** — a collapsible **编队** section at the top of the side
+  column shows the Brain squad as an architecture tree: `brain design` (负责人)
+  fanning out to `brian flow` / `agent hub dev` / `nexus dev`, each with its role
+  and live status (`运行中 / 等待确认 / 空闲 / 完成 / 未运行`), plus a present/active
+  summary. The top bar carries the same four members as chips. Pane-hosted
+  members jump on click; the background `brain design` / `nexus dev` statuses come
+  from `~/.claude/sessions`. The collapsed state is remembered across restarts.
 - **Settings window** — a gear button in the panel (vertical footer and top bar)
   or the menu-bar **设置…** item opens a settings window: pick/preview any of the
   nine completion sounds and toggle the squad completion alerts. The selection is

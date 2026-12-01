@@ -44,6 +44,7 @@ struct PanelView: View {
     @State private var showAll = false
     @State private var horizontalAll = false
     /// Workspace labels the user has folded; persisted in UserDefaults.
+    @State private var squadCollapsed: Bool = UserDefaults.standard.bool(forKey: "AgentHUD.squadCollapsed")
     @State private var collapsedWorkspaces: Set<String> = {
         let saved = UserDefaults.standard.stringArray(forKey: "AgentHUD.collapsedWorkspaces") ?? []
         return Set(saved)
@@ -282,6 +283,7 @@ struct PanelView: View {
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: 0) {
+                        squadSection(board)
                         ForEach(groupedRows) { group in
                             let isCollapsed = collapsedWorkspaces.contains(group.workspace)
                             workspaceSectionHeader(group.workspace, count: group.rows.count, collapsed: isCollapsed)
@@ -300,6 +302,204 @@ struct PanelView: View {
             }
         } else {
             loadingState
+        }
+    }
+
+    // MARK: squad
+
+    private func squadSection(_ board: Board) -> some View {
+        Group {
+            if let squad = board.squads.first {
+                VStack(spacing: 0) {
+                    HStack(spacing: 4) {
+                        Image(systemName: squadCollapsed ? "chevron.right" : "chevron.down")
+                            .font(.system(size: compact ? 7 : 8, weight: .bold))
+                            .foregroundStyle(Color.white.opacity(0.30))
+                            .frame(width: 10)
+                        Text("编队")
+                            .font(.system(size: compact ? 9 : 10, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.45))
+                        Text("\(squad.presentCount)/\(squad.members.count)")
+                            .font(.system(size: compact ? 8 : 9, weight: .medium).monospacedDigit())
+                            .foregroundStyle(Color.white.opacity(0.30))
+                        if squad.activeCount > 0 {
+                            Text("\(squad.activeCount) 活跃")
+                                .font(.system(size: compact ? 8 : 9, weight: .semibold))
+                                .foregroundStyle(HUDTheme.working.opacity(0.85))
+                        }
+                        Spacer()
+                    }
+                    .padding(.horizontal, compact ? 9 : 12)
+                    .padding(.top, 10)
+                    .padding(.bottom, 2)
+                    .contentShape(Rectangle())
+                    .onTapGesture { toggleSquad() }
+
+                    if !squadCollapsed {
+                        ForEach(squad.members.filter { $0.isLead }) { member in
+                            squadLeadRow(member, board: board)
+                        }
+                        HStack {
+                            Rectangle()
+                                .fill(Color.white.opacity(0.10))
+                                .frame(width: 1, height: 6)
+                                .padding(.leading, compact ? 25 : 28)
+                            Spacer()
+                        }
+                        ForEach(Array(squad.members.filter { !$0.isLead }.enumerated()), id: \.element.id) { index, member in
+                            let nonLeads = squad.members.filter { !$0.isLead }
+                            squadMemberRow(member, board: board, last: index == nonLeads.count - 1)
+                        }
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrow.triangle.branch")
+                                .font(.system(size: 7))
+                            Text("同机 peer 消息 · 负责人中转")
+                                .font(.system(size: 8))
+                        }
+                        .foregroundStyle(Color.white.opacity(0.24))
+                        .padding(.horizontal, compact ? 12 : 16)
+                        .padding(.top, 3)
+                        .padding(.bottom, 6)
+                    }
+                }
+            }
+        }
+    }
+
+    private func squadLeadRow(_ member: SquadMemberStatus, board: Board) -> some View {
+        Button {
+            focusSquad(member, board: board)
+        } label: {
+            HStack(spacing: 6) {
+                PulseDot(color: HUDTheme.status(member.status), pulsing: member.status == "working" || member.status == "blocked")
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 4) {
+                        Text(member.name)
+                            .font(.system(size: compact ? 10.5 : 11.5, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.92))
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Text("负责人")
+                            .font(.system(size: 8, weight: .semibold))
+                            .foregroundStyle(HUDTheme.claude)
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 1)
+                            .background(HUDTheme.claude.opacity(0.16))
+                            .clipShape(Capsule())
+                    }
+                    if !compact {
+                        Text(member.role)
+                            .font(.system(size: 8.5))
+                            .foregroundStyle(Color.white.opacity(0.38))
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 2)
+                Text(squadStatusText(member.status))
+                    .font(.system(size: compact ? 8.5 : 9, weight: .semibold))
+                    .foregroundStyle(HUDTheme.status(member.status).opacity(0.9))
+            }
+            .padding(.horizontal, compact ? 9 : 12)
+            .padding(.vertical, compact ? 5 : 7)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.white.opacity(0.05))
+            )
+            .padding(.horizontal, compact ? 9 : 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func squadMemberRow(_ member: SquadMemberStatus, board: Board, last: Bool) -> some View {
+        Button {
+            focusSquad(member, board: board)
+        } label: {
+            HStack(spacing: 5) {
+                Text(last ? "└─" : "├─")
+                    .font(.system(size: compact ? 8 : 9, design: .monospaced))
+                    .foregroundStyle(Color.white.opacity(0.22))
+                PulseDot(color: HUDTheme.status(member.status), pulsing: member.status == "working" || member.status == "blocked")
+                Text(member.name)
+                    .font(.system(size: compact ? 10.5 : 11.5, weight: .medium))
+                    .foregroundStyle(Color.white.opacity(0.86))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if !compact {
+                    Text(member.role)
+                        .font(.system(size: 8.5))
+                        .foregroundStyle(Color.white.opacity(0.35))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 2)
+                Text(squadStatusText(member.status))
+                    .font(.system(size: 8.5, weight: .semibold))
+                    .foregroundStyle(HUDTheme.status(member.status).opacity(0.9))
+            }
+            .padding(.horizontal, compact ? 12 : 16)
+            .padding(.vertical, 3)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(member.paneId == nil)
+    }
+
+    private func squadChips(_ squad: SquadStatus, board: Board) -> some View {
+        HStack(spacing: 5) {
+            Text("编队")
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.40))
+            ForEach(squad.members) { member in
+                Button {
+                    focusSquad(member, board: board)
+                } label: {
+                    HStack(spacing: 4) {
+                        PulseDot(color: HUDTheme.status(member.status), pulsing: member.status == "working" || member.status == "blocked")
+                        Text(member.name)
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.86))
+                            .lineLimit(1)
+                            .frame(maxWidth: 120, alignment: .leading)
+                        if member.isLead {
+                            Text("负责人")
+                                .font(.system(size: 7.5, weight: .semibold))
+                                .foregroundStyle(HUDTheme.claude)
+                        }
+                        Text(squadStatusText(member.status))
+                            .font(.system(size: 8.5, weight: .semibold))
+                            .foregroundStyle(HUDTheme.status(member.status).opacity(0.9))
+                    }
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Color.white.opacity(0.05))
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .disabled(member.paneId == nil)
+            }
+            horizontalGroupSeparator
+        }
+    }
+
+    private func focusSquad(_ member: SquadMemberStatus, board: Board) {
+        guard let paneId = member.paneId,
+              let row = board.rows.first(where: { $0.id == paneId }) else { return }
+        store.focus(row)
+    }
+
+    private func toggleSquad() {
+        squadCollapsed.toggle()
+        UserDefaults.standard.set(squadCollapsed, forKey: "AgentHUD.squadCollapsed")
+    }
+
+    private func squadStatusText(_ status: String) -> String {
+        switch status {
+        case "working": return "运行中"
+        case "blocked": return "等待确认"
+        case "idle": return "空闲"
+        case "done": return "完成"
+        case "missing": return "未运行"
+        default: return status
         }
     }
 
@@ -468,6 +668,9 @@ struct PanelView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     if let board {
+                        if let squad = board.squads.first {
+                            squadChips(squad, board: board)
+                        }
                         if horizontalRows.isEmpty {
                             Text(board.rows.isEmpty ? "没有在运行的 agent" : "没有活跃 agent")
                                 .font(.system(size: 11))
