@@ -35,6 +35,10 @@ remote — as a status-bar companion.
   summary. The top bar carries the same four members as chips. Pane-hosted
   members jump on click; the background `brain design` / `nexus dev` statuses come
   from `~/.claude/sessions`. The collapsed state is remembered across restarts.
+- **Adjustable panel typography** — Settings → 外观 has a **面板字号** slider
+  (85%–130%, default 100%) with a reset button. Every font in the panel goes
+  through a scale-aware helper, so the change applies live; the panel width and
+  height stay as the user set them.
 - **Settings window** — a gear button in the panel (vertical footer and top bar)
   or the menu-bar **设置…** item opens a settings window: pick/preview any of the
   nine completion sounds and toggle the squad completion alerts. The selection is

@@ -11,6 +11,9 @@ All notable changes to Herd HUD are documented here.
   dev` / `nexus dev`) with roles and live statuses, plus matching chips in the
   top strip. Statuses come from Herdr rows and `~/.claude/sessions` for the
   background sessions; clicking a pane-hosted member jumps to Herdr.
+- **Adjustable panel typography** — the settings window gains an 外观 section
+  with a 面板字号 slider (85%–130%, default 100%) and reset; panel fonts are now
+  scale-aware and update live while the panel keeps its size.
 - **Settings window** — a gear button in the HUD (and the menu-bar `设置…` item)
   opens a settings window where you can pick and preview the completion sound and
   toggle squad completion alerts.

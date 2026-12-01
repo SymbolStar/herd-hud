@@ -481,6 +481,15 @@ do {
     checkEqual(missingLead?.status, "missing", "absent member status is missing")
 }
 
+// MARK: - Typography
+
+section("typography")
+do {
+    checkEqual(HUDTextScale.clamp(0.5), 0.85, "small values clamp to the minimum")
+    checkEqual(HUDTextScale.clamp(2.0), 1.3, "large values clamp to the maximum")
+    checkEqual(HUDTextScale.clamp(1.0), 1.0, "in-range values pass through")
+}
+
 // MARK: - Result
 
 print("")

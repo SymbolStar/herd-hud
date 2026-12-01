@@ -11,7 +11,7 @@ final class SettingsWindowController: NSWindowController {
 
     private init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 440, height: 560),
+            contentRect: NSRect(x: 0, y: 0, width: 440, height: 620),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -48,6 +48,7 @@ final class SettingsWindowController: NSWindowController {
 }
 
 struct SettingsView: View {
+    @AppStorage("AgentHUD.textScale") private var textScale: Double = HUDTextScale.defaultScale
     @State private var selected: NotificationSound = NotificationSound.selected
     @State private var alertsEnabled: Bool = NotificationSettings.enabled
 
@@ -68,6 +69,36 @@ struct SettingsView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+                    section("外观") {
+                        HStack {
+                            Text("面板字号")
+                                .font(.system(size: 13))
+                            Spacer()
+                            Text("\(Int((textScale * 100).rounded()))%")
+                                .font(.system(size: 12, weight: .medium).monospacedDigit())
+                                .foregroundStyle(.secondary)
+                            Button("恢复默认") {
+                                textScale = HUDTextScale.defaultScale
+                            }
+                            .buttonStyle(.plain)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.accentColor)
+                        }
+                        Slider(value: $textScale, in: HUDTextScale.range, step: 0.05)
+                        HStack {
+                            Text("小")
+                            Spacer()
+                            Text("标准")
+                            Spacer()
+                            Text("大")
+                        }
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        Text("只调整面板内文字大小，面板宽高不变；可拖动面板边缘调整尺寸。")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+
                     section("完成提示音") {
                         ForEach(NotificationSound.allCases, id: \.rawValue) { sound in
                             SoundRow(sound: sound, selected: selected == sound) {
@@ -106,7 +137,7 @@ struct SettingsView: View {
             .padding(.horizontal, 22)
             .padding(.vertical, 12)
         }
-        .frame(width: 440, height: 560)
+        .frame(width: 440, height: 620)
         .onAppear {
             selected = NotificationSound.selected
             alertsEnabled = NotificationSettings.enabled

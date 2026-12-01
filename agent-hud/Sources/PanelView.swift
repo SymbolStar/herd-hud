@@ -41,6 +41,7 @@ struct PanelView: View {
     @ObservedObject var store: AgentStore
     /// Configured column width; a user-dragged size overrides it.
     let configuredWidth: CGFloat
+    @AppStorage("AgentHUD.textScale") private var textScale: Double = HUDTextScale.defaultScale
     @State private var showAll = false
     @State private var horizontalAll = false
     /// Workspace labels the user has folded; persisted in UserDefaults.
@@ -102,6 +103,7 @@ struct PanelView: View {
                 .stroke(Color.white.opacity(0.10), lineWidth: 0.5)
         )
         .environment(\.colorScheme, .dark)
+        .environment(\.hudTextScale, CGFloat(textScale))
     }
 
     // MARK: vertical (right edge)
@@ -122,7 +124,7 @@ struct PanelView: View {
             // status pills plus the two buttons leave no room for it.
             if !compact {
                 Text("AGENTS")
-                    .font(.system(size: 10, weight: .bold))
+                    .hudFont(size: 10, weight: .bold)
                     .tracking(1.6)
                     .foregroundStyle(Color.white.opacity(0.55))
                     .lineLimit(1)
@@ -147,7 +149,7 @@ struct PanelView: View {
             store.setCollapsed(true)
         } label: {
             Image(systemName: "chevron.right")
-                .font(.system(size: 9, weight: .bold))
+                .hudFont(size: 9, weight: .bold)
                 .foregroundStyle(Color.white.opacity(0.4))
                 .frame(width: 14, height: 14)
                 .contentShape(Rectangle())
@@ -164,7 +166,7 @@ struct PanelView: View {
     private var collapsedBody: some View {
         VStack(spacing: 7) {
             Image(systemName: "chevron.left")
-                .font(.system(size: 9, weight: .bold))
+                .hudFont(size: 9, weight: .bold)
                 .foregroundStyle(Color.white.opacity(0.45))
             if let board {
                 ForEach(Self.statusBadges(board.counts)) { badge in
@@ -172,7 +174,7 @@ struct PanelView: View {
                 }
                 if !board.herdrAvailable {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 9))
+                        .hudFont(size: 9)
                         .foregroundStyle(HUDTheme.blocked)
                 }
             } else {
@@ -217,7 +219,7 @@ struct PanelView: View {
 
     private func countDisc(_ value: Int, color: Color) -> some View {
         Text(value > 99 ? "99+" : String(value))
-            .font(.system(size: value > 9 ? 9.5 : 11, weight: .bold).monospacedDigit())
+            .hudFont(size: value > 9 ? 9.5 : 11, weight: .bold, monospacedDigit: true)
             .foregroundStyle(Color.black.opacity(0.78))
             .frame(width: 22, height: 22)
             .background(Circle().fill(color))
@@ -239,7 +241,7 @@ struct PanelView: View {
             }
             if !board.herdrAvailable {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 10))
+                    .hudFont(size: 10)
                     .foregroundStyle(HUDTheme.blocked)
                     .help("Herdr 未连接")
             }
@@ -251,7 +253,7 @@ struct PanelView: View {
             store.setLayout(store.layoutMode == .vertical ? .horizontal : .vertical)
         } label: {
             Text(store.layoutMode == .vertical ? "顶部" : "侧边")
-                .font(.system(size: 10, weight: .semibold))
+                .hudFont(size: 10, weight: .semibold)
                 .foregroundStyle(Color.white.opacity(0.4))
         }
         .buttonStyle(.plain)
@@ -264,7 +266,7 @@ struct PanelView: View {
             // Capped like the folded tab's disc, and never allowed to wrap: a
             // wrapped number is far worse than a clipped one in a 160 pt header.
             Text(value > 99 ? "99+" : String(value))
-                .font(.system(size: compact ? 10 : 11, weight: .semibold).monospacedDigit())
+                .hudFont(size: compact ? 10 : 11, weight: .semibold, monospacedDigit: true)
                 .foregroundStyle(Color.white.opacity(0.85))
                 .fixedSize()
         }
@@ -313,18 +315,18 @@ struct PanelView: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 4) {
                         Image(systemName: squadCollapsed ? "chevron.right" : "chevron.down")
-                            .font(.system(size: compact ? 7 : 8, weight: .bold))
+                            .hudFont(size: compact ? 7 : 8, weight: .bold)
                             .foregroundStyle(Color.white.opacity(0.30))
                             .frame(width: 10)
                         Text("编队")
-                            .font(.system(size: compact ? 9 : 10, weight: .semibold))
+                            .hudFont(size: compact ? 9 : 10, weight: .semibold)
                             .foregroundStyle(Color.white.opacity(0.45))
                         Text("\(squad.presentCount)/\(squad.members.count)")
-                            .font(.system(size: compact ? 8 : 9, weight: .medium).monospacedDigit())
+                            .hudFont(size: compact ? 8 : 9, weight: .medium, monospacedDigit: true)
                             .foregroundStyle(Color.white.opacity(0.30))
                         if squad.activeCount > 0 {
                             Text("\(squad.activeCount) 活跃")
-                                .font(.system(size: compact ? 8 : 9, weight: .semibold))
+                                .hudFont(size: compact ? 8 : 9, weight: .semibold)
                                 .foregroundStyle(HUDTheme.working.opacity(0.85))
                         }
                         Spacer()
@@ -352,9 +354,9 @@ struct PanelView: View {
                         }
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.triangle.branch")
-                                .font(.system(size: 7))
+                                .hudFont(size: 7)
                             Text("同机 peer 消息 · 负责人中转")
-                                .font(.system(size: 8))
+                                .hudFont(size: 8)
                         }
                         .foregroundStyle(Color.white.opacity(0.24))
                         .padding(.horizontal, compact ? 12 : 16)
@@ -375,12 +377,12 @@ struct PanelView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
                         Text(member.name)
-                            .font(.system(size: compact ? 10.5 : 11.5, weight: .semibold))
+                            .hudFont(size: compact ? 10.5 : 11.5, weight: .semibold)
                             .foregroundStyle(Color.white.opacity(0.92))
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text("负责人")
-                            .font(.system(size: 8, weight: .semibold))
+                            .hudFont(size: 8, weight: .semibold)
                             .foregroundStyle(HUDTheme.claude)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
@@ -389,14 +391,14 @@ struct PanelView: View {
                     }
                     if !compact {
                         Text(member.role)
-                            .font(.system(size: 8.5))
+                            .hudFont(size: 8.5)
                             .foregroundStyle(Color.white.opacity(0.38))
                             .lineLimit(1)
                     }
                 }
                 Spacer(minLength: 2)
                 Text(squadStatusText(member.status))
-                    .font(.system(size: compact ? 8.5 : 9, weight: .semibold))
+                    .hudFont(size: compact ? 8.5 : 9, weight: .semibold)
                     .foregroundStyle(HUDTheme.status(member.status).opacity(0.9))
             }
             .padding(.horizontal, compact ? 9 : 12)
@@ -417,23 +419,23 @@ struct PanelView: View {
         } label: {
             HStack(spacing: 5) {
                 Text(last ? "└─" : "├─")
-                    .font(.system(size: compact ? 8 : 9, design: .monospaced))
+                    .hudFont(size: compact ? 8 : 9, design: .monospaced)
                     .foregroundStyle(Color.white.opacity(0.22))
                 PulseDot(color: HUDTheme.status(member.status), pulsing: member.status == "working" || member.status == "blocked")
                 Text(member.name)
-                    .font(.system(size: compact ? 10.5 : 11.5, weight: .medium))
+                    .hudFont(size: compact ? 10.5 : 11.5, weight: .medium)
                     .foregroundStyle(Color.white.opacity(0.86))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if !compact {
                     Text(member.role)
-                        .font(.system(size: 8.5))
+                        .hudFont(size: 8.5)
                         .foregroundStyle(Color.white.opacity(0.35))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 2)
                 Text(squadStatusText(member.status))
-                    .font(.system(size: 8.5, weight: .semibold))
+                    .hudFont(size: 8.5, weight: .semibold)
                     .foregroundStyle(HUDTheme.status(member.status).opacity(0.9))
             }
             .padding(.horizontal, compact ? 12 : 16)
@@ -447,7 +449,7 @@ struct PanelView: View {
     private func squadChips(_ squad: SquadStatus, board: Board) -> some View {
         HStack(spacing: 5) {
             Text("编队")
-                .font(.system(size: 9, weight: .semibold))
+                .hudFont(size: 9, weight: .semibold)
                 .foregroundStyle(Color.white.opacity(0.40))
             ForEach(squad.members) { member in
                 Button {
@@ -456,17 +458,17 @@ struct PanelView: View {
                     HStack(spacing: 4) {
                         PulseDot(color: HUDTheme.status(member.status), pulsing: member.status == "working" || member.status == "blocked")
                         Text(member.name)
-                            .font(.system(size: 10.5, weight: .semibold))
+                            .hudFont(size: 10.5, weight: .semibold)
                             .foregroundStyle(Color.white.opacity(0.86))
                             .lineLimit(1)
                             .frame(maxWidth: 120, alignment: .leading)
                         if member.isLead {
                             Text("负责人")
-                                .font(.system(size: 7.5, weight: .semibold))
+                                .hudFont(size: 7.5, weight: .semibold)
                                 .foregroundStyle(HUDTheme.claude)
                         }
                         Text(squadStatusText(member.status))
-                            .font(.system(size: 8.5, weight: .semibold))
+                            .hudFont(size: 8.5, weight: .semibold)
                             .foregroundStyle(HUDTheme.status(member.status).opacity(0.9))
                     }
                     .padding(.horizontal, 7)
@@ -506,15 +508,15 @@ struct PanelView: View {
     private func workspaceSectionHeader(_ label: String, count: Int, collapsed: Bool) -> some View {
         HStack(spacing: 4) {
             Image(systemName: collapsed ? "chevron.right" : "chevron.down")
-                .font(.system(size: compact ? 7 : 8, weight: .bold))
+                .hudFont(size: compact ? 7 : 8, weight: .bold)
                 .foregroundStyle(Color.white.opacity(0.30))
                 .frame(width: 10)
             Text(label)
-                .font(.system(size: compact ? 9 : 10, weight: .semibold))
+                .hudFont(size: compact ? 9 : 10, weight: .semibold)
                 .foregroundStyle(Color.white.opacity(0.45))
                 .lineLimit(1)
             Text(String(count))
-                .font(.system(size: compact ? 8 : 9, weight: .medium).monospacedDigit())
+                .hudFont(size: compact ? 8 : 9, weight: .medium, monospacedDigit: true)
                 .foregroundStyle(Color.white.opacity(0.30))
             Spacer()
         }
@@ -537,20 +539,20 @@ struct PanelView: View {
     private func emptyState(_ board: Board) -> some View {
         VStack(spacing: 8) {
             Image(systemName: "moon.zzz")
-                .font(.system(size: 18, weight: .light))
+                .hudFont(size: 18, weight: .light)
                 .foregroundStyle(Color.white.opacity(0.35))
             Text(board.rows.isEmpty ? "没有在运行的 agent" : "没有活跃 agent")
-                .font(.system(size: 12))
+                .hudFont(size: 12)
                 .foregroundStyle(Color.white.opacity(0.55))
             if !board.rows.isEmpty {
                 Button("显示全部 \(board.counts.total) 个") { showAll = true }
                     .buttonStyle(.plain)
-                    .font(.system(size: 11, weight: .semibold))
+                    .hudFont(size: 11, weight: .semibold)
                     .foregroundStyle(HUDTheme.claude)
             }
             if let error = board.herdrError {
                 Text(error)
-                    .font(.system(size: 10))
+                    .hudFont(size: 10)
                     .foregroundStyle(Color.white.opacity(0.35))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 16)
@@ -564,7 +566,7 @@ struct PanelView: View {
         HStack(spacing: 8) {
             ProgressView().controlSize(.small)
             Text("正在读取 Herdr…")
-                .font(.system(size: 11))
+                .hudFont(size: 11)
                 .foregroundStyle(Color.white.opacity(0.5))
         }
         .frame(maxWidth: .infinity, alignment: .center)
@@ -576,9 +578,9 @@ struct PanelView: View {
             showAll = true
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                Image(systemName: "chevron.down").hudFont(size: 8, weight: .bold)
                 Text("显示全部 \(board.counts.total) 个")
-                    .font(.system(size: compact ? 9.5 : 10.5, weight: .medium))
+                    .hudFont(size: compact ? 9.5 : 10.5, weight: .medium)
             }
             .foregroundStyle(Color.white.opacity(0.45))
             .frame(maxWidth: .infinity)
@@ -607,13 +609,13 @@ struct PanelView: View {
             }
             if let board, let error = board.herdrError, !compact {
                 Text("Herdr 未连接")
-                    .font(.system(size: 9.5))
+                    .hudFont(size: 9.5)
                     .foregroundStyle(HUDTheme.blocked.opacity(0.85))
                     .lineLimit(1)
                     .help(error)
             }
             Text(HUDFormat.clock(board?.generatedAt))
-                .font(.system(size: compact ? 8.5 : 9.5).monospacedDigit())
+                .hudFont(size: compact ? 8.5 : 9.5, monospacedDigit: true)
                 .foregroundStyle(Color.white.opacity(0.30))
         }
         .padding(.horizontal, compact ? 9 : 12)
@@ -630,7 +632,7 @@ struct PanelView: View {
             showAll.toggle()
         } label: {
             Text(showAll ? "全部" : "最近10")
-                .font(.system(size: compact ? 9 : 10, weight: .semibold))
+                .hudFont(size: compact ? 9 : 10, weight: .semibold)
                 .foregroundStyle(Color.white.opacity(0.55))
         }
         .buttonStyle(.plain)
@@ -645,7 +647,7 @@ struct PanelView: View {
         return HStack(spacing: 3) {
             Circle().fill(color).frame(width: 5, height: 5)
             Text(machine.label + suffix)
-                .font(.system(size: 9.5, weight: .medium))
+                .hudFont(size: 9.5, weight: .medium)
                 .foregroundStyle(Color.white.opacity(0.45))
                 .lineLimit(1)
         }
@@ -657,7 +659,7 @@ struct PanelView: View {
     private var horizontalBody: some View {
         HStack(spacing: 10) {
             Text("AGENTS")
-                .font(.system(size: 10, weight: .bold))
+                .hudFont(size: 10, weight: .bold)
                 .tracking(1.2)
                 .foregroundStyle(Color.white.opacity(0.55))
 
@@ -673,14 +675,14 @@ struct PanelView: View {
                         }
                         if horizontalRows.isEmpty {
                             Text(board.rows.isEmpty ? "没有在运行的 agent" : "没有活跃 agent")
-                                .font(.system(size: 11))
+                                .hudFont(size: 11)
                                 .foregroundStyle(Color.white.opacity(0.45))
                                 .padding(.horizontal, 4)
                         } else {
                             ForEach(Array(horizontalGroups.enumerated()), id: \.element.id) { index, group in
                                 if index > 0 { horizontalGroupSeparator }
                                 Text(group.workspace)
-                                    .font(.system(size: 9, weight: .semibold))
+                                    .hudFont(size: 9, weight: .semibold)
                                     .foregroundStyle(Color.white.opacity(0.40))
                                     .lineLimit(1)
                                     .truncationMode(.middle)
@@ -693,7 +695,7 @@ struct PanelView: View {
                         }
                     } else {
                         Text("正在读取 Herdr…")
-                            .font(.system(size: 11))
+                            .hudFont(size: 11)
                             .foregroundStyle(Color.white.opacity(0.45))
                     }
                 }
@@ -713,7 +715,7 @@ struct PanelView: View {
             layoutButton
             settingsButton
             Text(HUDFormat.clock(board?.generatedAt))
-                .font(.system(size: 9).monospacedDigit())
+                .hudFont(size: 9, monospacedDigit: true)
                 .foregroundStyle(Color.white.opacity(0.30))
         }
         .padding(.horizontal, 12)
@@ -734,7 +736,7 @@ struct PanelView: View {
             SettingsWindowController.shared.show()
         } label: {
             Image(systemName: "gearshape")
-                .font(.system(size: compact ? 9.5 : 10.5, weight: .semibold))
+                .hudFont(size: compact ? 9.5 : 10.5, weight: .semibold)
                 .foregroundStyle(Color.white.opacity(0.42))
                 .frame(width: 16, height: 16)
                 .contentShape(Rectangle())
@@ -748,7 +750,7 @@ struct PanelView: View {
             horizontalAll.toggle()
         } label: {
             Text(horizontalAll ? "全部" : "最近10")
-                .font(.system(size: 9.5, weight: .semibold))
+                .hudFont(size: 9.5, weight: .semibold)
                 .foregroundStyle(Color.white.opacity(0.5))
         }
         .buttonStyle(.plain)
@@ -789,18 +791,18 @@ struct AgentRowView: View {
             PulseDot(color: statusColor, pulsing: row.isActive)
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.name)
-                    .font(.system(size: 11.5, weight: .semibold))
+                    .hudFont(size: 11.5, weight: .semibold)
                     .foregroundStyle(Color.white.opacity(0.92))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 HStack(spacing: 4) {
                     Text(statusLabel)
-                        .font(.system(size: 9, weight: .semibold))
+                        .hudFont(size: 9, weight: .semibold)
                         .foregroundStyle(statusColor.opacity(0.9))
                     Spacer(minLength: 0)
                     if let relative = HUDFormat.relative(row.lastActiveAt) {
                         Text(relative)
-                            .font(.system(size: 8.5, weight: .medium).monospacedDigit())
+                            .hudFont(size: 8.5, weight: .medium, monospacedDigit: true)
                             .foregroundStyle(Color.white.opacity(0.30))
                     }
                 }
@@ -821,7 +823,7 @@ struct AgentRowView: View {
             VStack(alignment: .leading, spacing: 1.5) {
                 HStack(spacing: 5) {
                     Text(row.name)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .hudFont(size: 12.5, weight: .semibold)
                         .foregroundStyle(Color.white.opacity(0.92))
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -832,11 +834,11 @@ struct AgentRowView: View {
                 }
                 HStack(spacing: 6) {
                     Text(statusLabel)
-                        .font(.system(size: 9.5, weight: .semibold))
+                        .hudFont(size: 9.5, weight: .semibold)
                         .foregroundStyle(statusColor.opacity(0.9))
                     if let cwd = row.cwd, !cwd.isEmpty {
                         Text((cwd as NSString).lastPathComponent)
-                            .font(.system(size: 9.5))
+                            .hudFont(size: 9.5)
                             .foregroundStyle(Color.white.opacity(0.32))
                             .lineLimit(1)
                     }
@@ -845,7 +847,7 @@ struct AgentRowView: View {
             Spacer(minLength: 4)
             if let relative = HUDFormat.relative(row.lastActiveAt) {
                 Text(relative)
-                    .font(.system(size: 9.5, weight: .medium).monospacedDigit())
+                    .hudFont(size: 9.5, weight: .medium, monospacedDigit: true)
                     .foregroundStyle(Color.white.opacity(0.28))
                     .lineLimit(1)
             }
@@ -861,7 +863,7 @@ struct AgentRowView: View {
 
     private var kindBadge: some View {
         Text(kindLetter(row.kind))
-            .font(.system(size: 8.5, weight: .bold))
+            .hudFont(size: 8.5, weight: .bold)
             .foregroundStyle(HUDTheme.kind(row.kind))
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
@@ -881,7 +883,7 @@ struct AgentRowView: View {
 
     private func machineBadge(_ machine: String) -> some View {
         Text(machine)
-            .font(.system(size: 8.5, weight: .semibold))
+            .hudFont(size: 8.5, weight: .semibold)
             .foregroundStyle(Color.white.opacity(0.45))
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
@@ -912,13 +914,13 @@ struct AgentChipView: View {
         HStack(spacing: 6) {
             PulseDot(color: HUDTheme.status(row.status), pulsing: row.isActive)
             Text(row.name)
-                .font(.system(size: 11.5, weight: .semibold))
+                .hudFont(size: 11.5, weight: .semibold)
                 .foregroundStyle(Color.white.opacity(0.9))
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(maxWidth: 150, alignment: .leading)
             Text(kindLetter)
-                .font(.system(size: 8.5, weight: .bold))
+                .hudFont(size: 8.5, weight: .bold)
                 .foregroundStyle(HUDTheme.kind(row.kind))
                 .padding(.horizontal, 4)
                 .padding(.vertical, 1)
@@ -926,7 +928,7 @@ struct AgentChipView: View {
                 .clipShape(Capsule())
             if let machine = row.machine {
                 Text(machine)
-                    .font(.system(size: 8.5, weight: .semibold))
+                    .hudFont(size: 8.5, weight: .semibold)
                     .foregroundStyle(Color.white.opacity(0.45))
                     .padding(.horizontal, 4)
                     .padding(.vertical, 1)
@@ -935,11 +937,11 @@ struct AgentChipView: View {
                     .lineLimit(1)
             }
             Text(statusLabel)
-                .font(.system(size: 9, weight: .semibold))
+                .hudFont(size: 9, weight: .semibold)
                 .foregroundStyle(HUDTheme.status(row.status).opacity(0.9))
             if let relative = HUDFormat.relative(row.lastActiveAt) {
                 Text(relative)
-                    .font(.system(size: 9, weight: .medium).monospacedDigit())
+                    .hudFont(size: 9, weight: .medium, monospacedDigit: true)
                     .foregroundStyle(Color.white.opacity(0.28))
             }
         }
