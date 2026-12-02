@@ -580,8 +580,8 @@ window.__ModuleLoader__.load({
       const squad = props.squad;
       const members = Array.isArray(squad.members) ? squad.members : [];
       const lead = members.find((member) => member.lead) || members[0];
-      const rest = members.filter((member) => member !== lead).slice(0, 3);
-      const xs = [60, 380, 700];
+      const rest = members.filter((member) => member !== lead).slice(0, 4);
+      const xs = [20, 255, 490, 725];
       const leadX = 380;
       const leadY = 14;
       const branchY = 170;
@@ -591,6 +591,7 @@ window.__ModuleLoader__.load({
         { title: 'svc/brain-weekly', subtitle: 'Brain 服务 · Nexus A2A', edge: 'MCP ask', edgeColor: 'var(--dsw-alias-state-success-primary)' },
         { title: 'Her fleet', subtitle: 'Her 运行时 · MQTT', edge: 'MQTT', edgeColor: 'var(--dsw-alias-state-success-primary)' },
         { title: 'Nexus Core', subtitle: 'Core / 部署 · PR', edge: 'Core / PR', edgeColor: 'var(--dsw-alias-state-warn-primary)' },
+        { title: '—', subtitle: '成员运行时待定', edge: '待接入', edgeColor: 'var(--dsw-alias-label-secondary)' },
       ];
 
       const edges = [];

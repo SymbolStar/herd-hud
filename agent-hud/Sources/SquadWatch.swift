@@ -37,6 +37,12 @@ enum SquadDefinition {
             role: "Nexus / Core 侧",
             lead: false
         ),
+        SquadMemberDefinition(
+            sessionId: "1a052cd2-c634-4798-89b8-920e39f15887",
+            name: "kelly",
+            role: "编队成员（待定）",
+            lead: false
+        ),
     ]
 }
 

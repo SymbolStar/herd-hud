@@ -425,6 +425,14 @@ try {
       cwd: '/Users/me/carher-runtime',
       pid: 1004,
     },
+    {
+      sessionId: '1a052cd2-c634-4798-89b8-920e39f15887',
+      name: 'kelly',
+      status: 'idle',
+      kind: 'interactive',
+      cwd: '/Users/me/brain',
+      pid: 1005,
+    },
   ];
   const squadBoard = mergeBoard({
     claude: { sessions: squadSessions, notes: [] },
@@ -434,13 +442,14 @@ try {
   assert.equal(squadBoard.squads.length, 1);
   const squad = squadBoard.squads[0];
   assert.equal(squad.name, 'Brain 编队');
-  assert.equal(squad.members.length, 4);
-  assert.equal(squad.members.filter((member) => member.present).length, 4);
+  assert.equal(squad.members.length, 5);
+  assert.equal(squad.members.filter((member) => member.present).length, 5);
   assert.equal(squad.members[0].lead, true);
   assert.equal(squad.members[0].role, '负责人 · 统筹 / 契约');
   assert.equal(squad.members[1].role, 'Brain 侧设计');
   assert.equal(squad.members[2].role, 'Her 侧接入');
   assert.equal(squad.members[3].role, 'Nexus / Core 侧');
+  assert.equal(squad.members[4].role, '编队成员（待定）');
   const leadRow = squadBoard.agents.find((agent) => agent.sessionId === squadSessions[0].sessionId);
   assert.equal(leadRow.squad.lead, true);
   const brainSideRow = squadBoard.agents.find((agent) => agent.sessionId === squadSessions[1].sessionId);

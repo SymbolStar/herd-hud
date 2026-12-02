@@ -402,7 +402,7 @@ do {
 
 section("squad")
 do {
-    checkEqual(SquadDefinition.members.count, 4, "the squad has four members")
+    checkEqual(SquadDefinition.members.count, 5, "the squad has five members")
     checkEqual(
         SquadDefinition.members.filter { $0.lead }.map { $0.name },
         ["brain design"],
@@ -457,6 +457,9 @@ do {
         AgentRow(id: "wJ:p1", name: "nexus dev", kind: "claude", status: "done",
                  machine: nil, paneId: "wJ:p1", cwd: "/tmp/carher-runtime", sessionId: ids[3],
                  workspace: "wJ", activitySeq: 1, lastActiveAt: Date(timeIntervalSince1970: 800)),
+        AgentRow(id: "w2:pG", name: "kelly", kind: "claude", status: "idle",
+                 machine: nil, paneId: "w2:pG", cwd: "/tmp/brain", sessionId: ids[4],
+                 workspace: "w2", activitySeq: 4, lastActiveAt: Date(timeIntervalSince1970: 1_050)),
     ]
     let registry = [
         ids[0]: ClaudeSessionInfo(
@@ -466,7 +469,7 @@ do {
     ]
     let squads = SquadBuilder.build(rows: rows, registry: registry)
     checkEqual(squads.count, 1, "one squad is built")
-    checkEqual(squads[0].presentCount, 4, "all four members resolve")
+    checkEqual(squads[0].presentCount, 5, "all five members resolve")
     let lead = squads[0].members.first { $0.isLead }
     checkEqual(lead?.sessionId, ids[0], "brain design is the lead")
     checkEqual(lead?.status, "working", "registry busy maps to working")

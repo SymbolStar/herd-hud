@@ -69,6 +69,11 @@ const DEFAULT_SQUADS = [
         sessionId: '1d256859-4792-4382-a908-2e283406ba64',
         names: ['nexus dev'],
       },
+      {
+        role: '编队成员（待定）',
+        sessionId: '1a052cd2-c634-4798-89b8-920e39f15887',
+        names: ['kelly'],
+      },
     ],
   },
 ];

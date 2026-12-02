@@ -72,8 +72,10 @@ fallback, so renames keep working:
 | brian flow | Brain 侧设计 |
 | agent hub dev | Her 侧接入 |
 | nexus dev | Nexus / Core 侧 |
+| kelly | 编队成员（待定） |
 
-A member that is not currently running stays visible as `未运行`. Override or add
+A member that is not currently running stays visible as `未运行`. The fourth branch
+(no runtime interface yet) is drawn as 待接入. Override or add
 squads through the plugin row config:
 
 ```yaml
