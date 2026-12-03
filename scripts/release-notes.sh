@@ -8,9 +8,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="$(head -1 "$ROOT/VERSION" | tr -d '[:space:]')"
 
+# Literal comparison, not a regex: a version is interpolated here, and an
+# unescaped dot would let "## [0x3y0]" satisfy a request for 0.3.0.
 SECTION="$(
-  awk -v ver="$VERSION" '
-    $0 ~ "^## \\[" ver "\\]" { want = 1; next }
+  awk -v heading="## [$VERSION]" '
+    index($0, heading) == 1 { want = 1; next }
     want && /^## \[/ { exit }
     want { print }
   ' "$ROOT/CHANGELOG.md"

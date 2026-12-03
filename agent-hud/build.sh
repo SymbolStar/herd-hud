@@ -11,7 +11,7 @@ SWIFTC="$(xcrun --find swiftc)"
 # ARCHS selects the CPU slices. Default: the host only, which is what local
 # development wants. Release builds pass ARCHS="arm64 x86_64" to get one
 # universal binary that runs on both Apple silicon and Intel Macs.
-if [[ -z "${ARCHS:-}" ]]; then
+if [[ -z "${ARCHS:-}" || -z "${ARCHS//[[:space:]]/}" ]]; then
   if [[ "$(uname -m)" == "arm64" ]]; then ARCHS="arm64"; else ARCHS="x86_64"; fi
 fi
 for arch in $ARCHS; do
@@ -50,6 +50,7 @@ SLICES=()
 for arch in $ARCHS; do
   slice="$ROOT/build/AgentHUD-$arch"
   "$SWIFTC" -O -swift-version 5 \
+    -module-name AgentHUD \
     -target "$arch-apple-macos13.0" \
     -sdk "$SDK" \
     -framework AppKit \
