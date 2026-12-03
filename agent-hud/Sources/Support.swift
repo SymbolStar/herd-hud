@@ -47,6 +47,42 @@ struct HUDConfig {
         var panelWidth: Double?
         var panelHeightFraction: Double?
         var layout: String?
+        var squad: SquadFile?
+    }
+
+    struct SquadFile: Decodable {
+        var name: String?
+        var members: [MemberFile]?
+
+        struct MemberFile: Decodable {
+            var sessionId: String?
+            var name: String?
+            var role: String?
+            var lead: Bool?
+        }
+    }
+
+    /// Turn a decoded `squad` block into a spec, dropping members that cannot
+    /// be matched. A member needs a session id; everything else has a sensible
+    /// fallback. `nil` means "the file said nothing", which keeps the built-in
+    /// squad; an explicit empty member list turns the feature off.
+    static func squadSpec(from file: SquadFile?) -> SquadSpec? {
+        guard let file else { return nil }
+        guard let rawMembers = file.members else { return nil }
+        let members: [SquadMemberDefinition] = rawMembers.compactMap { member in
+            let id = (member.sessionId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !id.isEmpty else { return nil }
+            let name = (member.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let role = (member.role ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return SquadMemberDefinition(
+                sessionId: id,
+                name: name.isEmpty ? id : name,
+                role: role,
+                lead: member.lead ?? false
+            )
+        }
+        let name = (file.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return SquadSpec(name: name.isEmpty ? SquadDefinition.builtInName : name, members: members)
     }
 
     static var url: URL {
@@ -70,6 +106,9 @@ struct HUDConfig {
         if let layout = file.layout, let parsed = HUDLayout(rawValue: layout) {
             config.layout = parsed
         }
+        // The squad is global rather than per-config, because the watcher and
+        // the notification text read it directly.
+        SquadDefinition.configure(with: squadSpec(from: file.squad))
         return config
     }
 
@@ -86,7 +125,14 @@ struct HUDConfig {
           "remoteRefreshSeconds": 15,
           "panelWidth": 160,
           "panelHeightFraction": 0.76,
-          "layout": "vertical"
+          "layout": "vertical",
+          "_squad": "Watch your own agents: copy this to \\"squad\\" and list session ids from ~/.claude/sessions. Use an empty members list to turn the section off.",
+          "_squadExample": {
+            "name": "My squad",
+            "members": [
+              { "sessionId": "00000000-0000-0000-0000-000000000000", "name": "lead", "role": "coordinates", "lead": true }
+            ]
+          }
         }
         """
         try? example.write(to: url, atomically: true, encoding: .utf8)
