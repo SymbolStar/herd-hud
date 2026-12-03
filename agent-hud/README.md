@@ -156,6 +156,24 @@ height from 200 pt up to the screen); the dragged size is remembered and
 overrides the config. Menu-bar item “侧边栏恢复默认大小” goes back to the
 config values. The folded tab and the top strip keep a fixed size.
 
+`squad` defines the agents the **编队** section watches and the completion alerts
+follow. Omit it to keep the built-in Brain squad; set `"squad": {"members": []}`
+to turn the feature off. Each member needs a `sessionId` (from
+`~/.claude/sessions`); `name`, `role` and `lead` are optional:
+
+```json
+"squad": {
+  "name": "My squad",
+  "members": [
+    { "sessionId": "cefa7b99-…", "name": "lead agent", "role": "coordinates", "lead": true },
+    { "sessionId": "54bf2f2c-…", "name": "worker", "role": "builds" }
+  ]
+}
+```
+
+The section only appears once at least one member is running, so an install that
+does not share the author's sessions no longer shows a panel of 未运行 rows.
+
 `machines` must match Herdr saved machine labels (`herdr machine list`).
 `HERDR_BIN` and `HERDR_SOCKET_PATH` environment variables override the binary
 and socket paths. Panel position is remembered when you drag it; use the menu

@@ -77,8 +77,9 @@ struct SquadStatus: Codable, Identifiable {
 /// members) and the Claude session registry second (the background lead).
 enum SquadBuilder {
     static func build(rows: [AgentRow], registry: [String: ClaudeSessionInfo]) -> [SquadStatus] {
+        let spec = SquadDefinition.current
         var members: [SquadMemberStatus] = []
-        for definition in SquadDefinition.members {
+        for definition in spec.members {
             let row = rows.first { $0.kind == "claude" && $0.sessionId == definition.sessionId }
             let session = registry[definition.sessionId]
             let present = row != nil || session != nil
@@ -104,6 +105,10 @@ enum SquadBuilder {
                 )
             )
         }
-        return [SquadStatus(id: "brain", name: SquadDefinition.name, members: members)]
+        // A squad where nobody is running says nothing useful and costs a
+        // section's worth of panel; show it only once a member appears. This
+        // also covers a configured-empty squad, whose loop adds no members.
+        guard members.contains(where: { $0.present }) else { return [] }
+        return [SquadStatus(id: "brain", name: spec.name, members: members)]
     }
 }
