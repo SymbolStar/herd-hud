@@ -1,0 +1,54 @@
+name: Release
+
+# Publishing is driven by the tag that scripts/release.sh creates:
+#   git push origin v0.4.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write  # needed to create the release and upload its assets
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # build.sh stamps the commit count as CFBundleVersion.
+          fetch-depth: 0
+          # This job holds a write token; keep it out of .git/config where the
+          # build and test scripts could read it.
+          persist-credentials: false
+
+      - name: Check the tag matches VERSION
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          FILE="$(head -1 VERSION | tr -d '[:space:]')"
+          echo "tag=$TAG  VERSION=$FILE"
+          if [ "$TAG" != "$FILE" ]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match VERSION ($FILE)" >&2
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: ./agent-hud/test.sh
+
+      # Before the two-architecture build, so a missing CHANGELOG section fails fast.
+      - name: Release notes
+        run: ./scripts/release-notes.sh > "$RUNNER_TEMP/notes.md"
+
+      - name: Package
+        run: ./scripts/package.sh
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(head -1 VERSION | tr -d '[:space:]')"
+          ZIP="dist/AgentHUD-$VERSION.zip"
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "$ZIP" "$ZIP.sha256"

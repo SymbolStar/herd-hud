@@ -82,9 +82,16 @@ remote — as a status-bar companion.
 ./build.sh
 ```
 
-Produces `build/Agent HUD.app` (ad-hoc signed, arm64, macOS 13+). Swift is the
-only dependency (Xcode Command Line Tools); there is no Xcode project and no
+Produces `build/Agent HUD.app` (ad-hoc signed, macOS 13+). Swift is the only
+dependency (Xcode Command Line Tools); there is no Xcode project and no
 external package.
+
+By default the app is built for the host architecture only. Set `ARCHS` to
+build other slices — release artifacts are universal:
+
+```sh
+ARCHS="arm64 x86_64" ./build.sh
+```
 
 ## Test
 

@@ -6,6 +6,7 @@ quark_check.py
 
 # build outputs and local state
 agent-hud/build/
+dist/
 *.app/
 *.log
 *.jsonl
