@@ -18,6 +18,9 @@ and versions use [Semantic Versioning](https://semver.org/).
   colour-coded by context pressure (green/amber/red) with a cyan rate, and the
   same badge is rendered inside the squad tree, including background members.
   Tooltips carry the exact counts and model name.
+- **Background squad rows** — squad members without a Herdr pane (`brain design`,
+  `nexus dev`) now appear as read-only rows with usage; a colliding Herdr pane
+  title is renamed to its real registry session name (`autolink-nexus-03`).
 - **Live squad view** — the HUD side column gets a collapsible **编队** section
   drawn as an architecture tree (lead `brain design` → `brian flow` / `agent hub
   dev` / `nexus dev`) with roles and live statuses, plus matching chips in the

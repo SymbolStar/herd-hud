@@ -48,6 +48,56 @@ enum ClaudeUsageFormat {
     }
 }
 
+enum ClaudeUsageParser {
+    /// Parses the `## Context Usage` block printed by `/context`.
+    static func contextUsage(in text: String) -> (tokens: Int, limit: Int, model: String?)? {
+        let pattern = "Tokens:\\*\\*\\s*([0-9.]+)\\s*([kKmM]?)\\s*/\\s*([0-9.]+)\\s*([kKmM]?)"
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let tokens = group(match, 1, in: text).flatMap(number),
+              let limit = group(match, 3, in: text).flatMap(number) else {
+            return nil
+        }
+        let tokenUnit = group(match, 2, in: text) ?? ""
+        let limitUnit = group(match, 4, in: text) ?? ""
+        let modelPattern = "Model:\\*\\*\\s*([A-Za-z0-9._-]+)"
+        var model: String?
+        if let modelRegex = try? NSRegularExpression(pattern: modelPattern),
+           let modelMatch = modelRegex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) {
+            model = group(modelMatch, 1, in: text)
+        }
+        return (scale(tokens, tokenUnit), scale(limit, limitUnit), model)
+    }
+
+    /// Parses `/autocompact` stdout: "Auto-compact window for Opus 5 set to 600k tokens".
+    static func autoCompactWindow(in text: String) -> Int? {
+        let pattern = "Auto-compact window for .*? (?:set to|unchanged:)\\s*([0-9.]+)\\s*([kKmM]?)\\s*tokens"
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let value = group(match, 1, in: text).flatMap(number) else {
+            return nil
+        }
+        return scale(value, group(match, 2, in: text) ?? "")
+    }
+
+    private static func group(_ match: NSTextCheckingResult, _ index: Int, in text: String) -> String? {
+        guard let range = Range(match.range(at: index), in: text) else { return nil }
+        return String(text[range])
+    }
+
+    private static func number(_ text: String) -> Double? {
+        Double(text)
+    }
+
+    private static func scale(_ value: Double, _ unit: String) -> Int {
+        switch unit.lowercased() {
+        case "k": return Int((value * 1_000).rounded())
+        case "m": return Int((value * 1_000_000).rounded())
+        default: return Int(value.rounded())
+        }
+    }
+}
+
 enum ClaudeContextWindow {
     struct Settings {
         var autoCompactWindows: [String: Int] = [:]
@@ -124,6 +174,7 @@ final class ClaudeUsageTracker {
         var dropPartialLine = true
         var contextTokens: Int?
         var contextLimit: Int?
+        var contextLimitOverride: Int?
         var model: String?
         var requestStarts: [String: Date] = [:]
         var requestOrder: [String] = []
@@ -162,7 +213,7 @@ final class ClaudeUsageTracker {
             states[sessionId] = state
             result[sessionId] = ClaudeUsage(
                 contextTokens: state.contextTokens,
-                contextLimit: state.contextLimit,
+                contextLimit: state.contextLimitOverride ?? state.contextLimit,
                 tokensPerSecond: rollingRate(state),
                 model: state.model
             )
@@ -257,9 +308,31 @@ final class ClaudeUsageTracker {
         let text = String(decoding: line, as: UTF8.self)
         let isRequest = text.contains("\"type\":\"api-request\"")
         let isAssistant = text.contains("\"type\":\"assistant\"")
-        guard isRequest || isAssistant else { return }
+        let isContext = text.contains("## Context Usage")
+        let isAutoCompact = text.contains("Auto-compact window")
+        let isCompactBoundary = text.contains("\"compact_boundary\"")
+        guard isRequest || isAssistant || isContext || isAutoCompact || isCompactBoundary else { return }
+
+        if isContext, let parsed = ClaudeUsageParser.contextUsage(in: text) {
+            state.contextTokens = parsed.tokens
+            state.contextLimitOverride = parsed.limit
+            if let model = parsed.model { state.model = model }
+            return
+        }
+        if isAutoCompact, let window = ClaudeUsageParser.autoCompactWindow(in: text) {
+            state.contextLimitOverride = window
+            return
+        }
+
         guard let data = text.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return
+        }
+
+        if isCompactBoundary,
+           let metadata = object["compactMetadata"] as? [String: Any],
+           let post = metadata["postTokens"] as? NSNumber, post.intValue > 0 {
+            state.contextTokens = post.intValue
             return
         }
 

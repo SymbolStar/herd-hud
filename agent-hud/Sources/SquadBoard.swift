@@ -9,6 +9,8 @@ struct ClaudeSessionInfo: Equatable {
     /// Raw registry status: `busy` / `idle` (mapped via SquadTransition).
     let status: String
     let updatedAt: Date?
+    var pid: Int? = nil
+    var cwd: String? = nil
 }
 
 enum ClaudeRegistry {
@@ -34,7 +36,9 @@ enum ClaudeRegistry {
                 status: object["status"] as? String ?? "idle",
                 updatedAt: (object["updatedAt"] as? Double).map {
                     Date(timeIntervalSince1970: $0 / 1000)
-                }
+                },
+                pid: object["pid"] as? Int,
+                cwd: object["cwd"] as? String
             )
         }
         return result

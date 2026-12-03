@@ -38,7 +38,9 @@ remote — as a status-bar companion.
   whole transcripts. The badge is colour-coded by context pressure (green <60%,
   amber 60–85%, red ≥85%) with a cyan t/s figure, and it appears both on agent
   rows and inside the squad tree — including background members such as
-  `brain design` that have no Herdr row.
+  `brain design` that have no Herdr row. Those background squad members are also
+  listed as read-only agent rows (no click-to-jump); a Herdr pane whose title
+  collides with a squad member is renamed to its registry session name.
 - **Live squad view** — a collapsible **编队** section at the top of the side
   column shows the Brain squad as an architecture tree: `brain design` (负责人)
   fanning out to `brian flow` / `agent hub dev` / `nexus dev` / `kelly`, each with its role

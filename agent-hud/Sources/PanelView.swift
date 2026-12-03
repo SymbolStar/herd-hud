@@ -876,7 +876,7 @@ struct AgentRowView: View {
     }
 
     private var tip: String {
-        var lines = ["点击跳到 Herdr · \(row.id)"]
+        var lines = [row.paneId.isEmpty ? "后台会话（只读）" : "点击跳到 Herdr · \(row.id)"]
         if let usage = row.usage {
             if let context = usage.contextTokens, let limit = usage.contextLimit {
                 lines.append("context \(context) / \(limit)")

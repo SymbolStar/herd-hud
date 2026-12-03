@@ -600,6 +600,32 @@ do {
     checkEqual(ClaudeContextWindow.effectiveLimit(model: "claude-opus-5", settings: empty), 1_000_000, "model default without settings")
 }
 
+// MARK: - Usage parsers
+
+section("usage parsers")
+do {
+    let contextBlock = """
+    ## Context Usage
+
+    **Model:** claude-opus-5
+    **Tokens:** 62.5k / 600k (10%)
+    """
+    let parsed = ClaudeUsageParser.contextUsage(in: contextBlock)
+    checkEqual(parsed?.tokens, 62_500, "context tokens are parsed")
+    checkEqual(parsed?.limit, 600_000, "context window is parsed")
+    checkEqual(parsed?.model, "claude-opus-5", "context model is parsed")
+    checkEqual(
+        ClaudeUsageParser.autoCompactWindow(in: "Auto-compact window for Opus 5 set to 600k tokens"),
+        600_000,
+        "/autocompact output is parsed"
+    )
+    checkEqual(
+        ClaudeUsageParser.autoCompactWindow(in: "Auto-compact window for Opus 5 unchanged: 1m tokens"),
+        1_000_000,
+        "/autocompact unchanged output is parsed"
+    )
+}
+
 // MARK: - Result
 
 print("")

@@ -116,6 +116,39 @@ enum BoardBuilder {
             }
         }
 
+        // Herdr titles can disagree with the registry (e.g. a pane titled
+        // "nexus dev" hosting a different session). When a squad member's name
+        // is occupied by another session, show that row under its registry name,
+        // then add the real squad members that have no Herdr pane as read-only rows.
+        let squadNames = Dictionary(uniqueKeysWithValues: SquadDefinition.members.map { ($0.name, $0) })
+        for index in rows.indices where rows[index].kind == "claude" {
+            guard let sessionId = rows[index].sessionId,
+                  let clash = squadNames[rows[index].name],
+                  clash.sessionId != sessionId,
+                  let info = registry[sessionId], !info.name.isEmpty else { continue }
+            rows[index].name = info.name
+        }
+        let represented = Set(rows.compactMap { $0.sessionId })
+        for member in SquadDefinition.members where !represented.contains(member.sessionId) {
+            guard let info = registry[member.sessionId] else { continue }
+            if let pid = info.pid, pid > 0, !processAlive(pid) { continue }
+            rows.append(
+                AgentRow(
+                    id: "claude:\(member.sessionId)",
+                    name: info.name.isEmpty ? member.name : info.name,
+                    kind: "claude",
+                    status: SquadTransition.normalize(info.status),
+                    machine: nil,
+                    paneId: "",
+                    cwd: info.cwd,
+                    sessionId: member.sessionId,
+                    workspace: nil,
+                    activitySeq: 0,
+                    lastActiveAt: info.updatedAt
+                )
+            )
+        }
+
         rows.sort(by: rowOrder)
         disambiguate(&rows)
         let squads = SquadBuilder.build(rows: rows, registry: registry)
@@ -165,6 +198,12 @@ enum BoardBuilder {
     }
 
     /// Two live agents can legitimately share a name; keep rows unique for the HUD.
+    private static func processAlive(_ pid: Int) -> Bool {
+        guard pid > 0 else { return false }
+        if kill(pid_t(pid), 0) == 0 { return true }
+        return errno == EPERM
+    }
+
     private static func disambiguate(_ rows: inout [AgentRow]) {
         var counts: [String: Int] = [:]
         for row in rows { counts[row.name, default: 0] += 1 }
@@ -420,6 +459,10 @@ final class AgentStore: ObservableObject {
     }
 
     func focus(_ row: AgentRow) {
+        guard !row.paneId.isEmpty else {
+            HUDLog.write("focus skipped for read-only session \(row.sessionId ?? row.id)")
+            return
+        }
         let started = Date()
         HUDLog.write("focus start \(row.machine.map { "\($0)::" } ?? "")\(row.paneId)")
 
