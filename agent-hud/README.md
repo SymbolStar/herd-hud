@@ -51,9 +51,11 @@ remote — as a status-bar companion.
   through a scale-aware helper, so the change applies live; the panel width and
   height stay as the user set them.
 - **Settings window** — a gear button in the panel (vertical footer and top bar)
-  or the menu-bar **设置…** item opens a settings window: pick/preview any of the
-  nine completion sounds and toggle the squad completion alerts. The selection is
-  remembered in `UserDefaults` (`AgentHUD.notificationSound`).
+  or the menu-bar **设置…** item opens a settings window with 外观 (panel text
+  scale), 显示 (how many recently active agents the panel lists, 3–50) and
+  通知 (pick/preview any of the nine completion sounds, toggle squad alerts).
+  Changes apply immediately and persist in `UserDefaults`; every key the app
+  owns is declared in `Sources/Settings.swift`.
 - **Squad completion alerts**: when a Brain squad agent (`brain design`,
   `brian flow`, `agent hub dev`, `nexus dev`) finishes a turn — status goes
   working → idle/done, including the background `brain design` session read from
@@ -103,7 +105,9 @@ Compiles the real sources (minus `main.swift`) together with `Tests/main.swift`
 into a throwaway binary and runs the assertions. No XCTest and no SwiftPM, so
 `swiftc` stays the only requirement; CI runs it on every pull request.
 
-Covered: pi session-name trimming, name disambiguation, counts, which status
+Covered: the settings registry (unique keys, shipped key names, range clamping
+and unset-value fallbacks), pi session-name trimming, name disambiguation,
+counts, which status
 counts the header and tab show (the StatusSummary rule: running always, the
 rest when non-zero), row ordering (activity, then Herdr sequence, then status
 rank, then local before remote, then kind, then name), workspace label

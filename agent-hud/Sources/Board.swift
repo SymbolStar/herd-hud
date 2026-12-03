@@ -282,14 +282,14 @@ final class AgentStore: ObservableObject {
     private var claudeActivity: [String: Date] = [:]
     private var claudeSessions: [String: ClaudeSessionInfo] = [:]
     private var claudeActivityReadAt = Date.distantPast
-    private static let activityKey = "AgentHUD.activity.v1"
-    private static let collapsedKey = "AgentHUD.collapsed"
-    private static let sideSizeKey = "AgentHUD.sideSize.v1"
+    private static let activityKey = HUDSettings.Key.activity
+    private static let collapsedKey = HUDSettings.Key.collapsed
+    private static let sideSizeKey = HUDSettings.Key.sideSize
     private static let activityRetention: TimeInterval = 24 * 60 * 60
 
     init(config: HUDConfig = .load()) {
         self.config = config
-        if let saved = UserDefaults.standard.string(forKey: "AgentHUD.layout"),
+        if let saved = UserDefaults.standard.string(forKey: HUDSettings.Key.layout),
            let layout = HUDLayout(rawValue: saved) {
             self.layoutMode = layout
         } else {
@@ -375,7 +375,7 @@ final class AgentStore: ObservableObject {
     func setLayout(_ layout: HUDLayout) {
         guard layoutMode != layout else { return }
         layoutMode = layout
-        UserDefaults.standard.set(layout.rawValue, forKey: "AgentHUD.layout")
+        UserDefaults.standard.set(layout.rawValue, forKey: HUDSettings.Key.layout)
         HUDLog.write("layout: \(layout.rawValue)")
     }
 

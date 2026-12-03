@@ -15,8 +15,11 @@ final class PanelController {
     private let configuredWidth: CGFloat
     private let heightFraction: Double
     /// Side-column size bounds for edge dragging (same width range as config.json).
-    static let minSideSize = NSSize(width: 140, height: 200)
-    static let maxSideSize = NSSize(width: 520, height: 2000)
+    static let minSideSize = NSSize(
+        width: HUDSettings.SideSize.widthRange.lowerBound,
+        height: HUDSettings.SideSize.minHeight
+    )
+    static let maxSideSize = NSSize(width: HUDSettings.SideSize.widthRange.upperBound, height: 2000)
     private var layoutCancellable: AnyCancellable?
     private var collapseCancellable: AnyCancellable?
     /// Height of the unfolded column, so a drag of the folded tab can be stored
@@ -247,7 +250,7 @@ final class PanelController {
     }
 
     private static func originKey(for layout: HUDLayout) -> String {
-        "AgentHUD.origin.v2.\(layout.rawValue)"
+        HUDSettings.originKey(for: layout)
     }
 
     private static func savedOrigin(for layout: HUDLayout) -> NSPoint? {

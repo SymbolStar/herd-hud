@@ -389,6 +389,74 @@ do {
     checkEqual(StatusCount.blocked.value(in: counts), 0, "a zeroed status reads zero")
 }
 
+section("settings registry")
+do {
+    // Keys must be unique: a collision would silently share storage between
+    // two unrelated settings.
+    let keys = [
+        HUDSettings.Key.layout,
+        HUDSettings.Key.collapsed,
+        HUDSettings.Key.sideSize,
+        HUDSettings.Key.textScale,
+        HUDSettings.Key.recentLimit,
+        HUDSettings.Key.collapsedWorkspaces,
+        HUDSettings.Key.squadCollapsed,
+        HUDSettings.Key.notifyCompletions,
+        HUDSettings.Key.notificationSound,
+        HUDSettings.Key.activity,
+    ]
+    checkEqual(Set(keys).count, keys.count, "every settings key is distinct")
+    check(keys.allSatisfy { $0.hasPrefix("AgentHUD.") }, "keys stay in the app's namespace")
+
+    // The keys already shipped, so renaming one would drop a user's setting.
+    checkEqual(HUDSettings.Key.textScale, "AgentHUD.textScale", "textScale keeps its shipped key")
+    checkEqual(HUDSettings.Key.notificationSound, "AgentHUD.notificationSound", "sound keeps its shipped key")
+    checkEqual(HUDSettings.Key.sideSize, "AgentHUD.sideSize.v1", "sideSize keeps its shipped key")
+
+    checkEqual(HUDSettings.originKey(for: .vertical), "AgentHUD.origin.v2.vertical", "vertical origin key")
+    checkEqual(HUDSettings.originKey(for: .horizontal), "AgentHUD.origin.v2.horizontal", "horizontal origin key")
+    checkEqual(
+        Set([HUDSettings.originKey(for: .vertical), HUDSettings.originKey(for: .horizontal)]).count,
+        2,
+        "each layout gets its own origin key"
+    )
+}
+
+section("recent limit")
+do {
+    // An unset Int key reads as 0, which is not a usable limit.
+    checkEqual(HUDSettings.RecentLimit.resolve(stored: 0), 10, "an unset limit falls back to the default")
+    checkEqual(HUDSettings.RecentLimit.resolve(stored: -5), 10, "a negative limit falls back too")
+    checkEqual(HUDSettings.RecentLimit.resolve(stored: 7), 7, "a value in range is kept")
+    checkEqual(HUDSettings.RecentLimit.resolve(stored: 1), 3, "below the range clamps up")
+    checkEqual(HUDSettings.RecentLimit.resolve(stored: 9999), 50, "above the range clamps down")
+    checkEqual(HUDSettings.RecentLimit.clamp(3), 3, "the lower bound is inclusive")
+    checkEqual(HUDSettings.RecentLimit.clamp(50), 50, "the upper bound is inclusive")
+    check(
+        HUDSettings.RecentLimit.range.contains(HUDSettings.RecentLimit.defaultValue),
+        "the default sits inside the range"
+    )
+}
+
+section("side size bounds")
+do {
+    checkEqual(HUDSettings.SideSize.clampWidth(100), 140, "width clamps up to the minimum")
+    checkEqual(HUDSettings.SideSize.clampWidth(900), 520, "width clamps down to the maximum")
+    checkEqual(HUDSettings.SideSize.clampWidth(300), 300, "a width in range is kept")
+    checkEqual(HUDSettings.SideSize.clampHeight(100, limit: 900), 200, "height clamps up to the minimum")
+    checkEqual(HUDSettings.SideSize.clampHeight(5000, limit: 900), 900, "height clamps to the screen limit")
+    // A tiny screen must not produce a height below the minimum.
+    checkEqual(HUDSettings.SideSize.clampHeight(150, limit: 50), 200, "a limit under the minimum still yields the minimum")
+}
+
+section("text scale")
+do {
+    checkEqual(HUDTextScale.clamp(0.1), 0.85, "scale clamps up")
+    checkEqual(HUDTextScale.clamp(9), 1.6, "scale clamps down")
+    checkEqual(HUDTextScale.clamp(1.15), 1.15, "the default is unchanged by clamping")
+    check(HUDTextScale.range.contains(HUDTextScale.defaultScale), "the default scale sits inside the range")
+}
+
 // MARK: - Layout modes
 
 section("layout")
