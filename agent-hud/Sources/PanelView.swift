@@ -806,6 +806,7 @@ struct AgentRowView: View {
                             .foregroundStyle(Color.white.opacity(0.30))
                     }
                 }
+                usageLine
             }
         }
         .padding(.horizontal, 10)
@@ -814,7 +815,7 @@ struct AgentRowView: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { onTap() }
-        .help("点击跳到 Herdr · \(row.id)")
+        .help(tip)
     }
 
     private var regularBody: some View {
@@ -843,6 +844,7 @@ struct AgentRowView: View {
                             .lineLimit(1)
                     }
                 }
+                usageLine
             }
             Spacer(minLength: 4)
             if let relative = HUDFormat.relative(row.lastActiveAt) {
@@ -858,7 +860,37 @@ struct AgentRowView: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { onTap() }
-        .help("点击跳到 Herdr · \(row.id)")
+        .help(tip)
+    }
+
+    @ViewBuilder
+    private var usageLine: some View {
+        if let usage = row.usage,
+           let context = usage.contextTokens,
+           let limit = usage.contextLimit {
+            HStack(spacing: 4) {
+                Text("ctx \(ClaudeUsageFormat.tokens(context))/\(ClaudeUsageFormat.tokens(limit))")
+                if let rate = usage.tokensPerSecond, rate > 0 {
+                    Text("·")
+                    Text("\(ClaudeUsageFormat.rate(rate)) t/s")
+                }
+            }
+            .hudFont(size: 8.5, monospacedDigit: true)
+            .foregroundStyle(Color.white.opacity(0.30))
+            .lineLimit(1)
+        }
+    }
+
+    private var tip: String {
+        var lines = ["点击跳到 Herdr · \(row.id)"]
+        if let usage = row.usage {
+            if let context = usage.contextTokens, let limit = usage.contextLimit {
+                lines.append("context \(context) / \(limit)")
+            }
+            if let model = usage.model { lines.append(model) }
+            if let rate = usage.tokensPerSecond { lines.append(String(format: "%.1f t/s", rate)) }
+        }
+        return lines.joined(separator: "\n")
     }
 
     private var kindBadge: some View {

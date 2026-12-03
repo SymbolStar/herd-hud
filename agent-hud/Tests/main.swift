@@ -493,6 +493,16 @@ do {
     checkEqual(HUDTextScale.clamp(1.0), 1.0, "in-range values pass through")
 }
 
+// MARK: - Usage formatting
+
+section("usage")
+do {
+    checkEqual(ClaudeUsageFormat.tokens(999), "999", "small token counts stay raw")
+    checkEqual(ClaudeUsageFormat.tokens(375_328), "375k", "kilotokens are rounded down")
+    checkEqual(ClaudeUsageFormat.tokens(1_048_576), "1M", "a 1M window drops the decimal")
+    checkEqual(ClaudeUsageFormat.rate(38.4), "38", "rates are whole numbers")
+}
+
 // MARK: - Result
 
 print("")

@@ -28,6 +28,14 @@ remote — as a status-bar companion.
 - **Menu bar**: `◉N` running count (plus `⚠︎M` when agents are waiting for
   confirmation). Menu: show/hide panel, move to the screen under the pointer,
   refresh, quit.
+- **Per-agent usage** — each Claude row shows `ctx 378k/1M · 22 t/s`: current
+  context tokens (input + cache tokens from the latest assistant message) over
+  the model's context limit, plus a rolling output rate. The limit comes from
+  `CLAUDE_CODE_MAX_CONTEXT_TOKENS` in `~/.claude/settings.json` (falling back to
+  per-model defaults); hover shows exact counts and the model. Usage is read by
+  incrementally tailing `~/.claude/projects/*/<session>.jsonl`, never rescanning
+  whole transcripts. Background-only sessions with no Herdr row (e.g.
+  `brain design`) are not shown as rows.
 - **Live squad view** — a collapsible **编队** section at the top of the side
   column shows the Brain squad as an architecture tree: `brain design` (负责人)
   fanning out to `brian flow` / `agent hub dev` / `nexus dev` / `kelly`, each with its role

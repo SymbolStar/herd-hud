@@ -19,6 +19,8 @@ struct AgentRow: Identifiable, Codable {
     let activitySeq: Int
     /// Wall-clock of the last observed activity (state/revision/title change).
     var lastActiveAt: Date?
+    /// Claude context usage read from the session transcript (Claude rows only).
+    var usage: ClaudeUsage? = nil
 
     var isRemote: Bool { machine != nil }
 
@@ -267,6 +269,7 @@ final class AgentStore: ObservableObject {
     /// Clicks must not wait behind a 6–20 s remote snapshot fetch.
     private let focusQueue = DispatchQueue(label: "agent-hud.focus", qos: .userInitiated)
     private let squadWatcher = SquadWatcher()
+    private let usageTracker = ClaudeUsageTracker()
     private var timer: DispatchSourceTimer?
     private var remote: [String: RemoteState] = [:]
     private var lastLoggedError: String?
@@ -569,6 +572,24 @@ final class AgentStore: ObservableObject {
         return HUDFormat.relative(at, now: Date())
     }
 
+    /// Fill each local Claude row with context tokens, limit and a rolling
+    /// output rate, tailing transcripts incrementally.
+    private func attachClaudeUsage(to board: inout Board) {
+        var sessions: [String] = []
+        for row in board.rows where row.kind == "claude" && row.machine == nil {
+            if let sessionId = row.sessionId { sessions.append(sessionId) }
+        }
+        guard !sessions.isEmpty else { return }
+        let usage = usageTracker.refresh(sessionIds: sessions)
+        guard !usage.isEmpty else { return }
+        for index in board.rows.indices {
+            guard board.rows[index].kind == "claude", board.rows[index].machine == nil,
+                  let sessionId = board.rows[index].sessionId,
+                  let entry = usage[sessionId] else { continue }
+            board.rows[index].usage = entry
+        }
+    }
+
     private func publish(
         local: Snapshot?,
         localError: String?,
@@ -581,7 +602,7 @@ final class AgentStore: ObservableObject {
         }
         observeActivity(local: cachedLocal, remote: remote, now: now)
         saveActivity(force: false)
-        let board = BoardBuilder.build(
+        var board = BoardBuilder.build(
             config: config,
             local: cachedLocal,
             localError: cachedLocalError,
@@ -590,6 +611,7 @@ final class AgentStore: ObservableObject {
             registry: claudeSessions,
             now: now
         )
+        attachClaudeUsage(to: &board)
         squadWatcher.observe(board: board, now: now)
         DispatchQueue.main.async { [weak self] in
             self?.board = board
@@ -622,13 +644,24 @@ enum DumpMode {
                 remote[label] = state
             }
         }
-        let board = BoardBuilder.build(
+        var board = BoardBuilder.build(
             config: config,
             local: localSnapshot,
             localError: localError,
             remote: remote,
             registry: ClaudeRegistry.load()
         )
+        let tracker = ClaudeUsageTracker()
+        let usageIds = board.rows.compactMap { row -> String? in
+            row.kind == "claude" && row.machine == nil ? row.sessionId : nil
+        }
+        let usage = tracker.refresh(sessionIds: usageIds)
+        for index in board.rows.indices {
+            guard board.rows[index].kind == "claude", board.rows[index].machine == nil,
+                  let sessionId = board.rows[index].sessionId,
+                  let entry = usage[sessionId] else { continue }
+            board.rows[index].usage = entry
+        }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

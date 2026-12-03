@@ -10,6 +10,10 @@ All notable changes to Herd HUD are documented here.
   `w2:pG`) to the Brain squad in both the HUD and the DSH board; the role is a
   placeholder (编队成员 · 待定) until the team assigns one. The DSH architecture
   diagram gained a fourth branch with a 待接入 runtime placeholder.
+- **Per-agent Claude usage** — Claude rows now show context tokens / model
+  window plus a rolling output tokens-per-second figure, computed from the
+  transcript tail (`usage` + request start/finish timestamps). Tooltips carry the
+  exact counts and model name.
 - **Live squad view** — the HUD side column gets a collapsible **编队** section
   drawn as an architecture tree (lead `brain design` → `brian flow` / `agent hub
   dev` / `nexus dev`) with roles and live statuses, plus matching chips in the
