@@ -3,7 +3,7 @@ import UserNotifications
 
 /// User setting: notify when a Brain squad agent finishes executing.
 enum NotificationSettings {
-    static let enabledKey = "AgentHUD.notifyCompletions"
+    static let enabledKey = HUDSettings.Key.notifyCompletions
 
     static var enabled: Bool {
         get { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
@@ -23,7 +23,7 @@ enum NotificationSound: String, CaseIterable {
     case woodPeck = "wood-peck"
     case airPing = "air-ping"
 
-    static let defaultsKey = "AgentHUD.notificationSound"
+    static let defaultsKey = HUDSettings.Key.notificationSound
 
     var title: String {
         switch self {

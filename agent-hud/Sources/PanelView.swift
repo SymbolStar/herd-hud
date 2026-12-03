@@ -41,13 +41,14 @@ struct PanelView: View {
     @ObservedObject var store: AgentStore
     /// Configured column width; a user-dragged size overrides it.
     let configuredWidth: CGFloat
-    @AppStorage("AgentHUD.textScale") private var textScale: Double = HUDTextScale.defaultScale
+    @AppStorage(HUDSettings.Key.textScale) private var textScale: Double = HUDTextScale.defaultScale
+    @AppStorage(HUDSettings.Key.recentLimit) private var storedRecentLimit: Int = HUDSettings.RecentLimit.defaultValue
     @State private var showAll = false
     @State private var horizontalAll = false
     /// Workspace labels the user has folded; persisted in UserDefaults.
-    @State private var squadCollapsed: Bool = UserDefaults.standard.bool(forKey: "AgentHUD.squadCollapsed")
+    @State private var squadCollapsed: Bool = UserDefaults.standard.bool(forKey: HUDSettings.Key.squadCollapsed)
     @State private var collapsedWorkspaces: Set<String> = {
-        let saved = UserDefaults.standard.stringArray(forKey: "AgentHUD.collapsedWorkspaces") ?? []
+        let saved = UserDefaults.standard.stringArray(forKey: HUDSettings.Key.collapsedWorkspaces) ?? []
         return Set(saved)
     }()
 
@@ -58,19 +59,19 @@ struct PanelView: View {
     private var compact: Bool { width < 220 }
 
     /// The board rows are already ordered by most recent activity; show the
-    /// latest seven unless the user asks for everything.
-    private static let recentLimit = 10
+    /// most recent `recentLimit` unless the user asks for everything.
+    private var recentLimit: Int { HUDSettings.RecentLimit.resolve(stored: storedRecentLimit) }
 
     private var rows: [AgentRow] {
         guard let board else { return [] }
         if showAll { return board.rows }
-        return Array(board.rows.prefix(Self.recentLimit))
+        return Array(board.rows.prefix(recentLimit))
     }
 
     private var horizontalRows: [AgentRow] {
         guard let board else { return [] }
         if horizontalAll { return board.rows }
-        return Array(board.rows.prefix(Self.recentLimit))
+        return Array(board.rows.prefix(recentLimit))
     }
 
     /// Width of the folded side tab; the controller sizes the window to match.
@@ -498,7 +499,7 @@ struct PanelView: View {
 
     private func toggleSquad() {
         squadCollapsed.toggle()
-        UserDefaults.standard.set(squadCollapsed, forKey: "AgentHUD.squadCollapsed")
+        UserDefaults.standard.set(squadCollapsed, forKey: HUDSettings.Key.squadCollapsed)
     }
 
     private func squadStatusText(_ status: String) -> String {
@@ -540,7 +541,7 @@ struct PanelView: View {
         } else {
             collapsedWorkspaces.insert(label)
         }
-        UserDefaults.standard.set(Array(collapsedWorkspaces), forKey: "AgentHUD.collapsedWorkspaces")
+        UserDefaults.standard.set(Array(collapsedWorkspaces), forKey: HUDSettings.Key.collapsedWorkspaces)
     }
 
     private func emptyState(_ board: Board) -> some View {

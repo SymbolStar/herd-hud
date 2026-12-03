@@ -48,7 +48,8 @@ final class SettingsWindowController: NSWindowController {
 }
 
 struct SettingsView: View {
-    @AppStorage("AgentHUD.textScale") private var textScale: Double = HUDTextScale.defaultScale
+    @AppStorage(HUDSettings.Key.textScale) private var textScale: Double = HUDTextScale.defaultScale
+    @AppStorage(HUDSettings.Key.recentLimit) private var recentLimit: Int = HUDSettings.RecentLimit.defaultValue
     @State private var selected: NotificationSound = NotificationSound.selected
     @State private var alertsEnabled: Bool = NotificationSettings.enabled
 
@@ -57,7 +58,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("设置")
                     .font(.system(size: 20, weight: .semibold))
-                Text("完成通知与提示音")
+                Text("外观 · 显示 · 完成通知")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
@@ -95,6 +96,27 @@ struct SettingsView: View {
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                         Text("只调整面板内文字大小，面板宽高不变；可拖动面板边缘调整尺寸。")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    section("显示") {
+                        HStack {
+                            Text("列出最近活跃的")
+                                .font(.system(size: 13))
+                            Spacer()
+                            Text("\(resolvedRecentLimit) 个")
+                                .font(.system(size: 12, weight: .medium).monospacedDigit())
+                                .foregroundStyle(.secondary)
+                            Button("恢复默认") {
+                                recentLimit = HUDSettings.RecentLimit.defaultValue
+                            }
+                            .buttonStyle(.plain)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.accentColor)
+                        }
+                        Slider(value: recentLimitBinding, in: Self.recentLimitBounds, step: 1)
+                        Text("面板默认只列这么多个最近活跃的 agent；底部的「全部」仍可展开其余。")
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                     }
@@ -142,6 +164,21 @@ struct SettingsView: View {
             selected = NotificationSound.selected
             alertsEnabled = NotificationSettings.enabled
         }
+    }
+
+    private var resolvedRecentLimit: Int {
+        HUDSettings.RecentLimit.resolve(stored: recentLimit)
+    }
+
+    /// Slider works in Double; the stored setting stays an Int.
+    private static let recentLimitBounds: ClosedRange<Double> =
+        Double(HUDSettings.RecentLimit.range.lowerBound)...Double(HUDSettings.RecentLimit.range.upperBound)
+
+    private var recentLimitBinding: Binding<Double> {
+        Binding(
+            get: { Double(resolvedRecentLimit) },
+            set: { recentLimit = HUDSettings.RecentLimit.clamp(Int($0.rounded())) }
+        )
     }
 
     private func select(_ sound: NotificationSound) {
