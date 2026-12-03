@@ -566,8 +566,12 @@ do {
 section("usage")
 do {
     checkEqual(ClaudeUsageFormat.tokens(999), "999", "small token counts stay raw")
-    checkEqual(ClaudeUsageFormat.tokens(375_328), "375k", "kilotokens are rounded down")
+    checkEqual(ClaudeUsageFormat.tokens(375_328), "375.3k", "kilotokens keep one decimal")
     checkEqual(ClaudeUsageFormat.tokens(1_048_576), "1M", "a 1M window drops the decimal")
+    checkEqual(ClaudeUsageFormat.tokens(297_470), "297.5k", "context matches Claude's 297.5k")
+    checkEqual(ClaudeUsageFormat.tokens(500_000), "500k", "round numbers drop the .0")
+    checkEqual(ClaudeUsageFormat.percent(297_470, 500_000), "59%", "percent is rounded")
+    checkEqual(ClaudeUsageFormat.percent(758_155, 800_000), "95%", "high percent is correct")
     checkEqual(ClaudeUsageFormat.rate(38.4), "38", "rates are whole numbers")
 }
 

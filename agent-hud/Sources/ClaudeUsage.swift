@@ -17,9 +17,17 @@ enum ClaudeUsageFormat {
             return text.replacingOccurrences(of: ".0M", with: "M")
         }
         if value >= 1_000 {
-            return "\(value / 1_000)k"
+            let thousands = Double(value) / 1_000
+            let text = String(format: "%.1fk", thousands)
+            return text.replacingOccurrences(of: ".0k", with: "k")
         }
         return "\(value)"
+    }
+
+    static func percent(_ context: Int, _ limit: Int) -> String? {
+        guard limit > 0 else { return nil }
+        let value = Int((Double(context) / Double(limit) * 100).rounded())
+        return "\(value)%"
     }
 
     static func rate(_ value: Double) -> String {

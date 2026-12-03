@@ -1026,7 +1026,8 @@ struct ClaudeUsageBadge: View {
                     Text("·")
                         .foregroundStyle(Color.white.opacity(0.25))
                 }
-                Text("ctx \(ClaudeUsageFormat.tokens(context))/\(ClaudeUsageFormat.tokens(limit))")
+                Text("ctx \(ClaudeUsageFormat.tokens(context))/\(ClaudeUsageFormat.tokens(limit))" +
+                     (ClaudeUsageFormat.percent(context, limit).map { " (\($0))" } ?? ""))
                     .foregroundStyle(contextColor(context, limit))
                 if let rate = usage.tokensPerSecond, rate > 0 {
                     Text("·")
