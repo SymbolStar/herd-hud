@@ -1,8 +1,10 @@
 # Changelog
 
 All notable changes to Herd HUD are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and versions use [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.0] — 2026-12-03
 
 ### Added
 
@@ -51,10 +53,19 @@ All notable changes to Herd HUD are documented here.
   `squads` config. The card is drawn as an SVG architecture diagram: lead on
   top, one branch per member, live status dots, and dashed edges to the runtime
   interfaces each side owns (Nexus MCP / MQTT / Core).
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-and versions use [Semantic Versioning](https://semver.org/).
-
-## [Unreleased]
+- **Release artifacts** — pushing a `v*` tag runs
+  `.github/workflows/release.yml`: it refuses a tag that disagrees with
+  `VERSION`, runs the unit tests, builds a **universal** (arm64 + x86_64) app
+  and publishes a GitHub Release with `AgentHUD-<version>.zip` and its SHA-256.
+  `agent-hud/build.sh` takes `ARCHS` (default: the host only) and
+  `scripts/package.sh` reproduces the artifact locally. (#11)
+- **Settings registry** — `agent-hud/Sources/Settings.swift` declares every
+  `UserDefaults` key the app owns plus the validation for values that need it,
+  replacing nine bare string literals spread over five files. Keys are
+  unchanged, so existing installs keep their settings. (#12)
+- **Adjustable recent limit** — the panel's "most recently active N" was a
+  hardcoded 10; it is now a setting (3–50, default 10) with a slider in the
+  settings window's new 显示 section, applied without a restart. (#12)
 
 ### Fixed
 
@@ -62,6 +73,12 @@ and versions use [Semantic Versioning](https://semver.org/).
   last. It previously appeared wherever its most recently active agent fell in
   the activity order, which contradicted the code's own comment on the
   grouping function. (#7)
+- Release builds no longer rename the Swift module. Naming the per-architecture
+  slices made `swiftc` derive the module from the output filename, silently
+  turning `AgentHUD` into `main`; the module name is now pinned. (#11)
+- `scripts/release.sh` requires a real `## [version]` heading (a link reference
+  alone used to satisfy it) and refuses more than one `[Unreleased]` section,
+  which is how this file ended up with two. (#11)
 
 ## [0.3.0] — 2026-11-25
 
@@ -129,6 +146,7 @@ First versioned release, covering everything since the initial commit.
 Initial commit: macOS floating HUD + DSH sidebar board, Herdr socket and
 remote-machine integration, click-to-jump via cmux.
 
+[0.4.0]: https://github.com/SymbolStar/herd-hud/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/SymbolStar/herd-hud/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/SymbolStar/herd-hud/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SymbolStar/herd-hud/releases/tag/v0.1.0
