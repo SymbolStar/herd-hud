@@ -83,7 +83,7 @@ To cut a release, land the version bump and CHANGELOG entry on `main` first
 
 ```sh
 # 1. Bump the version and record the release in a PR
-scripts/release.sh 0.3.0   # bump, validate CHANGELOG, build, commit, tag
+scripts/release.sh 0.4.0   # bump, validate CHANGELOG, build, commit, tag
 #    ...open the PR, let CI pass, merge it...
 
 # 2. On an up-to-date main, tag the merged commit
@@ -91,10 +91,15 @@ scripts/release.sh 0.3.0   # bump, validate CHANGELOG, build, commit, tag
 git checkout main && git pull
 scripts/release.sh
 
-# 3. Push that one tag and publish the release
-git push origin v0.3.0
-gh release create v0.3.0 --generate-notes
+# 3. Push that one tag
+git push origin v0.4.0
 ```
+
+Pushing the tag triggers `.github/workflows/release.yml`, which verifies the
+tag matches `VERSION`, runs the unit tests, builds a universal app, and
+publishes a GitHub Release with `AgentHUD-<version>.zip` plus its SHA-256. The
+release notes come from this version's CHANGELOG section. Run
+`scripts/package.sh` to reproduce that artifact locally.
 
 Tag after merge, never before: the script tags `HEAD`, and a squash or rebase
 merge rewrites the branch commit, which would leave the tag pointing at code
@@ -113,6 +118,9 @@ See [CHANGELOG.md](CHANGELOG.md) for the release history.
 | `agent-hud` | macos-latest | `agent-hud/build.sh` and `agent-hud/test.sh`; `Info.plist` `CFBundleShortVersionString` equals `VERSION`, `CFBundleVersion` equals the commit count; the built binary's `--dump` reports the `VERSION` value as `hudVersion` |
 
 The macOS job needs no Herdr: `--dump --no-remote` prints a board with no agents when the socket is missing.
+
+`.github/workflows/release.yml` runs on `v*` tags and publishes the release
+artifact; see [Versioning](#versioning).
 
 ## Design notes
 

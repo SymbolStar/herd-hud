@@ -7,11 +7,19 @@ PROJECT_ROOT="$(cd "$ROOT/.." && pwd)"
 APP="$ROOT/build/Agent HUD.app"
 SDK="$(xcrun --show-sdk-path)"
 SWIFTC="$(xcrun --find swiftc)"
-TARGET="arm64-apple-macos13.0"
 
-if [[ "$(uname -m)" != "arm64" ]]; then
-  TARGET="x86_64-apple-macos13.0"
+# ARCHS selects the CPU slices. Default: the host only, which is what local
+# development wants. Release builds pass ARCHS="arm64 x86_64" to get one
+# universal binary that runs on both Apple silicon and Intel Macs.
+if [[ -z "${ARCHS:-}" ]]; then
+  if [[ "$(uname -m)" == "arm64" ]]; then ARCHS="arm64"; else ARCHS="x86_64"; fi
 fi
+for arch in $ARCHS; do
+  case "$arch" in
+    arm64|x86_64) ;;
+    *) echo "error: unsupported arch in ARCHS: $arch" >&2; exit 1 ;;
+  esac
+done
 
 # Read the project-wide version; fall back to Info.plist's default.
 VERSION_FILE="$PROJECT_ROOT/VERSION"
@@ -38,15 +46,27 @@ SWIFT
 rm -rf "$ROOT/build"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-"$SWIFTC" -O -swift-version 5 \
-  -target "$TARGET" \
-  -sdk "$SDK" \
-  -framework AppKit \
-  -framework SwiftUI \
-  -framework Combine \
-  -D GENERATED_BUILD_INFO \
-  "$ROOT"/Sources/*.swift \
-  -o "$APP/Contents/MacOS/AgentHUD"
+SLICES=()
+for arch in $ARCHS; do
+  slice="$ROOT/build/AgentHUD-$arch"
+  "$SWIFTC" -O -swift-version 5 \
+    -target "$arch-apple-macos13.0" \
+    -sdk "$SDK" \
+    -framework AppKit \
+    -framework SwiftUI \
+    -framework Combine \
+    -D GENERATED_BUILD_INFO \
+    "$ROOT"/Sources/*.swift \
+    -o "$slice"
+  SLICES+=("$slice")
+done
+
+if [[ ${#SLICES[@]} -eq 1 ]]; then
+  mv "${SLICES[0]}" "$APP/Contents/MacOS/AgentHUD"
+else
+  lipo -create "${SLICES[@]}" -output "$APP/Contents/MacOS/AgentHUD"
+  rm -f "${SLICES[@]}"
+fi
 
 # Stamp the Info.plist with the current version.
 cp "$ROOT/Info.plist" "$APP/Contents/Info.plist"
@@ -58,4 +78,4 @@ cp "$ROOT/Assets/Sounds/"*.wav "$APP/Contents/Resources/Sounds/"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP" >/dev/null 2>&1 || true
 
-echo "built: $APP  v$VERSION ($BUILD_NUMBER, $COMMIT_SHA)"
+echo "built: $APP  v$VERSION ($BUILD_NUMBER, $COMMIT_SHA) [$ARCHS]"

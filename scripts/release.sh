@@ -50,9 +50,18 @@ fi
 # ── check changelog ─────────────────────────────────────────────────────────
 
 CHANGELOG="$ROOT/CHANGELOG.md"
-if ! grep -q "\[$VERSION\]" "$CHANGELOG" 2>/dev/null; then
-  echo "error: CHANGELOG.md does not mention [$VERSION]" >&2
-  echo "       add a section before tagging." >&2
+if ! grep -q "^## \[$VERSION\]" "$CHANGELOG" 2>/dev/null; then
+  echo "error: CHANGELOG.md has no '## [$VERSION]' section" >&2
+  echo "       add one before tagging (a link reference alone is not enough)." >&2
+  exit 1
+fi
+
+# Duplicate or leftover Unreleased sections mean the notes were appended
+# without folding them into a version; the release workflow would then publish
+# the wrong text.
+UNRELEASED="$(grep -c '^## \[Unreleased\]' "$CHANGELOG" || true)"
+if [[ "$UNRELEASED" -gt 1 ]]; then
+  echo "error: CHANGELOG.md has $UNRELEASED [Unreleased] sections; merge them into [$VERSION]" >&2
   exit 1
 fi
 
@@ -81,5 +90,7 @@ echo ""
 echo "tagged: $TAG"
 echo ""
 echo "next steps:"
-echo "  git push origin main --tags"
-echo "  gh release create $TAG --generate-notes"
+echo "  git push origin $TAG"
+echo ""
+echo "Pushing the tag triggers .github/workflows/release.yml, which builds a"
+echo "universal app, attaches AgentHUD-$VERSION.zip and publishes the release."
