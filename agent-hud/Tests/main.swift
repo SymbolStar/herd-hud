@@ -398,6 +398,7 @@ do {
         HUDSettings.Key.collapsed,
         HUDSettings.Key.sideSize,
         HUDSettings.Key.textScale,
+        HUDSettings.Key.settingsPane,
         HUDSettings.Key.recentLimit,
         HUDSettings.Key.collapsedWorkspaces,
         HUDSettings.Key.squadCollapsed,
@@ -455,6 +456,32 @@ do {
     checkEqual(HUDTextScale.clamp(9), 1.6, "scale clamps down")
     checkEqual(HUDTextScale.clamp(1.15), 1.15, "the default is unchanged by clamping")
     check(HUDTextScale.range.contains(HUDTextScale.defaultScale), "the default scale sits inside the range")
+}
+
+section("settings panes")
+do {
+    let panes = SettingsPane.allCases
+    checkEqual(panes.map(\.rawValue), ["appearance", "display", "notifications"], "panes are in sidebar order")
+    checkEqual(Set(panes.map(\.id)).count, panes.count, "pane ids are unique, so ForEach cannot collide")
+    check(panes.allSatisfy { !$0.title.isEmpty }, "every pane has a title")
+    check(panes.allSatisfy { !$0.subtitle.isEmpty }, "every pane has a subtitle for the header")
+    check(panes.allSatisfy { !$0.symbol.isEmpty }, "every pane has a sidebar icon")
+    checkEqual(Set(panes.map(\.title)).count, panes.count, "titles are distinct")
+    // A pane added without a case in the window's switch would not compile,
+    // but one added without a title would silently render an empty row.
+    checkEqual(SettingsPane.appearance.title, "外观", "appearance title")
+    checkEqual(SettingsPane.display.title, "显示", "display title")
+    checkEqual(SettingsPane.notifications.title, "通知", "notifications title")
+
+    // The open pane is persisted as a raw string; an unknown or empty value
+    // must fall back rather than leave the window blank.
+    checkEqual(SettingsPane(rawValue: "display"), .display, "a stored pane round-trips")
+    checkEqual(SettingsPane(rawValue: "nope"), nil, "an unknown pane is rejected so the view can fall back")
+    checkEqual(SettingsPane(rawValue: ""), nil, "an unset pane is rejected too")
+    check(
+        HUDSettings.Key.settingsPane != HUDSettings.Key.textScale,
+        "the pane key does not collide with another setting"
+    )
 }
 
 // MARK: - Layout modes

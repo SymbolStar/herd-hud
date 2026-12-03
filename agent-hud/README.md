@@ -53,9 +53,10 @@ remote — as a status-bar companion.
   through a scale-aware helper, so the change applies live; the panel width and
   height stay as the user set them.
 - **Settings window** — a gear button in the panel (vertical footer and top bar)
-  or the menu-bar **设置…** item opens a settings window with 外观 (panel text
-  scale), 显示 (how many recently active agents the panel lists, 3–50) and
-  通知 (pick/preview any of the nine completion sounds, toggle squad alerts).
+  or the menu-bar **设置…** item opens a settings window with a sidebar:
+  **外观** (panel text scale), **显示** (how many recently active agents the
+  panel lists, 3–50) and **通知** (toggle squad alerts, pick/preview any of the
+  nine completion sounds). The open pane is remembered across restarts.
   Changes apply immediately and persist in `UserDefaults`; every key the app
   owns is declared in `Sources/Settings.swift`.
 - **Squad completion alerts**: when a Brain squad agent (`brain design`,
