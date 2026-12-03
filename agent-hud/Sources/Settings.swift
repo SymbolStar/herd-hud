@@ -21,6 +21,9 @@ enum HUDSettings {
 
         // Appearance
         static let textScale = "AgentHUD.textScale"
+        /// Which settings pane was open last; the window is a singleton, so
+        /// persisting this keeps it consistent across restarts too.
+        static let settingsPane = "AgentHUD.settingsPane"
 
         // What the panel lists
         static let recentLimit = "AgentHUD.recentLimit"
