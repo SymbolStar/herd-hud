@@ -513,6 +513,21 @@ do {
     checkEqual(ClaudeUsageFormat.modelName(nil), nil, "missing model stays nil")
 }
 
+// MARK: - Context limits
+
+section("context limits")
+do {
+    var settings = ClaudeContextWindow.Settings()
+    settings.autoCompactWindows["claude-opus-5-5"] = 500_000
+    settings.autoCompactWindows["claude-opus-5"] = 800_000
+    settings.maxContext = 1_048_576
+    checkEqual(ClaudeContextWindow.effectiveLimit(model: "claude-opus-5-5", settings: settings), 500_000, "autocompact window wins over the model max")
+    checkEqual(ClaudeContextWindow.effectiveLimit(model: "claude-opus-5", settings: settings), 800_000, "per-model window is respected")
+    checkEqual(ClaudeContextWindow.effectiveLimit(model: "unknown-model", settings: settings), 1_048_576, "fallback is the configured max")
+    var empty = ClaudeContextWindow.Settings()
+    checkEqual(ClaudeContextWindow.effectiveLimit(model: "claude-opus-5", settings: empty), 1_000_000, "model default without settings")
+}
+
 // MARK: - Result
 
 print("")

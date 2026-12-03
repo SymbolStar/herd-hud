@@ -10,8 +10,8 @@ All notable changes to Herd HUD are documented here.
   `w2:pG`) to the Brain squad in both the HUD and the DSH board; the role is a
   placeholder (编队成员 · 待定) until the team assigns one. The DSH architecture
   diagram gained a fourth branch with a 待接入 runtime placeholder.
-- **Per-agent Claude usage** — Claude rows now show context tokens / model
-  window plus a rolling output tokens-per-second figure, computed from the
+- **Per-agent Claude usage** — Claude rows now show context tokens / effective
+  auto-compaction window plus a rolling output tokens-per-second figure, computed from the
   transcript tail (`usage` + request start/finish timestamps). The badge is
   colour-coded by context pressure (green/amber/red) with a cyan rate, and the
   same badge is rendered inside the squad tree, including background members.

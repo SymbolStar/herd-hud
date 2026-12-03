@@ -41,31 +41,62 @@ enum ClaudeUsageFormat {
 }
 
 enum ClaudeContextWindow {
-    /// `CLAUDE_CODE_MAX_CONTEXT_TOKENS` from ~/.claude/settings.json, when set.
-    static let settingsLimit: Int = {
-        let url = URL(fileURLWithPath: NSHomeDirectory())
-            .appendingPathComponent(".claude/settings.json")
-        guard let data = try? Data(contentsOf: url),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let env = object["env"] as? [String: Any] else {
-            return 0
-        }
-        if let number = env["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] as? NSNumber {
-            return number.intValue
-        }
-        if let text = env["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] as? String, let value = Int(text) {
-            return value
-        }
-        return 0
-    }()
+    struct Settings {
+        var autoCompactWindows: [String: Int] = [:]
+        var maxContext: Int = 0
+    }
 
+    private static var cached = Settings()
+    private static var loadedAt = Date.distantPast
+
+    /// The effective window Claude will fill before auto-compaction:
+    /// `modelSettings.<model>.autoCompactWindow` (the `/autocompact` setting),
+    /// falling back to `CLAUDE_CODE_MAX_CONTEXT_TOKENS`, then per-model defaults.
     static func limit(for model: String?) -> Int {
-        if settingsLimit > 0 { return settingsLimit }
-        let name = (model ?? "").lowercased()
-        if name.contains("opus-5") || name.contains("sonnet-5") || name.contains("fable-5") {
+        refreshIfNeeded()
+        return effectiveLimit(model: model, settings: cached)
+    }
+
+    static func effectiveLimit(model: String?, settings: Settings) -> Int {
+        let name = model ?? ""
+        if let window = settings.autoCompactWindows[name], window > 0 {
+            return window
+        }
+        if settings.maxContext > 0 { return settings.maxContext }
+        let lower = name.lowercased()
+        if lower.contains("opus-5") || lower.contains("sonnet-5") || lower.contains("fable-5") {
             return 1_000_000
         }
         return 200_000
+    }
+
+    private static func refreshIfNeeded() {
+        guard Date().timeIntervalSince(loadedAt) > 10 else { return }
+        loadedAt = Date()
+        let url = URL(fileURLWithPath: NSHomeDirectory())
+            .appendingPathComponent(".claude/settings.json")
+        guard let data = try? Data(contentsOf: url),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return
+        }
+        var fresh = Settings()
+        if let models = object["modelSettings"] as? [String: Any] {
+            for (model, value) in models {
+                guard let entry = value as? [String: Any],
+                      let window = entry["autoCompactWindow"] as? NSNumber,
+                      window.intValue > 0 else { continue }
+                fresh.autoCompactWindows[model] = window.intValue
+            }
+        }
+        if let env = object["env"] as? [String: Any] {
+            if let number = env["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] as? NSNumber {
+                fresh.maxContext = number.intValue
+            } else if let text = env["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] as? String,
+                      let value = Int(text) {
+                fresh.maxContext = value
+            }
+        }
+        cached = fresh
     }
 }
 
