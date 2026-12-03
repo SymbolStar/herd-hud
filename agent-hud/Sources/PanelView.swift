@@ -395,7 +395,7 @@ struct PanelView: View {
                             .foregroundStyle(Color.white.opacity(0.38))
                             .lineLimit(1)
                     }
-                    ClaudeUsageBadge(usage: member.usage, size: compact ? 7.5 : 8)
+                    ClaudeUsageBadge(usage: member.usage, size: compact ? 9.5 : 10.5)
                 }
                 Spacer(minLength: 2)
                 Text(squadStatusText(member.status))
@@ -438,7 +438,7 @@ struct PanelView: View {
                                 .lineLimit(1)
                         }
                     }
-                    ClaudeUsageBadge(usage: member.usage, size: compact ? 7.5 : 8)
+                    ClaudeUsageBadge(usage: member.usage, size: compact ? 9.5 : 10.5)
                 }
                 Spacer(minLength: 2)
                 Text(squadStatusText(member.status))
@@ -871,7 +871,7 @@ struct AgentRowView: View {
     }
 
     private var usageLine: some View {
-        ClaudeUsageBadge(usage: row.usage)
+        ClaudeUsageBadge(usage: row.usage, size: compact ? 9.5 : 11)
     }
 
     private var tip: String {
@@ -1006,7 +1006,7 @@ struct AgentChipView: View {
 /// Vivid context/speed badge shared by agent rows and the squad tree.
 struct ClaudeUsageBadge: View {
     let usage: ClaudeUsage?
-    var size: CGFloat = 8.5
+    var size: CGFloat = 10.5
 
     var body: some View {
         if let usage,

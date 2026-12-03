@@ -22,8 +22,9 @@ All notable changes to Herd HUD are documented here.
   top strip. Statuses come from Herdr rows and `~/.claude/sessions` for the
   background sessions; clicking a pane-hosted member jumps to Herdr.
 - **Adjustable panel typography** — the settings window gains an 外观 section
-  with a 面板字号 slider (85%–130%, default 100%) and reset; panel fonts are now
-  scale-aware and update live while the panel keeps its size.
+  with a 面板字号 slider (85%–160%, default 115%) and reset; panel fonts are now
+  scale-aware and update live while the panel keeps its size. The usage badge
+  base size is 11 pt so the new context/t-s line stays readable.
 - **Settings window** — a gear button in the HUD (and the menu-bar `设置…` item)
   opens a settings window where you can pick and preview the completion sound and
   toggle squad completion alerts.

@@ -4,8 +4,8 @@ import SwiftUI
 /// User-adjustable typography scale for the HUD panel (Settings → 外观).
 enum HUDTextScale {
     static let key = "AgentHUD.textScale"
-    static let range: ClosedRange<Double> = 0.85...1.3
-    static let defaultScale: Double = 1.0
+    static let range: ClosedRange<Double> = 0.85...1.6
+    static let defaultScale: Double = 1.15
 
     static var stored: Double {
         let raw = UserDefaults.standard.double(forKey: key)
