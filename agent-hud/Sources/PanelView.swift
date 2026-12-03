@@ -961,6 +961,12 @@ struct AgentChipView: View {
                     .clipShape(Capsule())
                     .lineLimit(1)
             }
+            if let model = ClaudeUsageFormat.modelName(row.usage?.model) {
+                Text(model)
+                    .hudFont(size: 8.5, weight: .medium)
+                    .foregroundStyle(Color(red: 0.74, green: 0.66, blue: 1.0))
+                    .lineLimit(1)
+            }
             Text(statusLabel)
                 .hudFont(size: 9, weight: .semibold)
                 .foregroundStyle(HUDTheme.status(row.status).opacity(0.9))
@@ -1013,6 +1019,12 @@ struct ClaudeUsageBadge: View {
            let context = usage.contextTokens,
            let limit = usage.contextLimit {
             HStack(spacing: 4) {
+                if let model = ClaudeUsageFormat.modelName(usage.model) {
+                    Text(model)
+                        .foregroundStyle(modelColor)
+                    Text("·")
+                        .foregroundStyle(Color.white.opacity(0.25))
+                }
                 Text("ctx \(ClaudeUsageFormat.tokens(context))/\(ClaudeUsageFormat.tokens(limit))")
                     .foregroundStyle(contextColor(context, limit))
                 if let rate = usage.tokensPerSecond, rate > 0 {
@@ -1029,6 +1041,10 @@ struct ClaudeUsageBadge: View {
 
     private var rateColor: Color {
         Color(red: 0.42, green: 0.85, blue: 1.0)
+    }
+
+    private var modelColor: Color {
+        Color(red: 0.74, green: 0.66, blue: 1.0)
     }
 
     private func contextColor(_ context: Int, _ limit: Int) -> Color {

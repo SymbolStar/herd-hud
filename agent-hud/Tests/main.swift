@@ -503,6 +503,16 @@ do {
     checkEqual(ClaudeUsageFormat.rate(38.4), "38", "rates are whole numbers")
 }
 
+// MARK: - Usage formatting
+
+section("usage")
+do {
+    checkEqual(ClaudeUsageFormat.modelName("claude-opus-5-5"), "Opus 5.5", "opus 5.5 is shortened")
+    checkEqual(ClaudeUsageFormat.modelName("claude-opus-5"), "Opus 5", "opus 5 is shortened")
+    checkEqual(ClaudeUsageFormat.modelName("claude-sonnet-5"), "Sonnet 5", "sonnet 5 is shortened")
+    checkEqual(ClaudeUsageFormat.modelName(nil), nil, "missing model stays nil")
+}
+
 // MARK: - Result
 
 print("")

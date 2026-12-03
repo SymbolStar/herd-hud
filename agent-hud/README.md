@@ -32,7 +32,8 @@ remote — as a status-bar companion.
   context tokens (input + cache tokens from the latest assistant message) over
   the model's context limit, plus a rolling output rate. The limit comes from
   `CLAUDE_CODE_MAX_CONTEXT_TOKENS` in `~/.claude/settings.json` (falling back to
-  per-model defaults); hover shows exact counts and the model. Usage is read by
+  per-model defaults). The model name is shown inline (`Opus 5.5`, `Opus 5`, …)
+  before the context figure; hover shows exact counts. Usage is read by
   incrementally tailing `~/.claude/projects/*/<session>.jsonl`, never rescanning
   whole transcripts. The badge is colour-coded by context pressure (green <60%,
   amber 60–85%, red ≥85%) with a cyan t/s figure, and it appears both on agent

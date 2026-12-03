@@ -25,6 +25,19 @@ enum ClaudeUsageFormat {
     static func rate(_ value: Double) -> String {
         String(format: "%.0f", value)
     }
+
+    /// `claude-opus-5-5` → `Opus 5.5`, `claude-sonnet-5` → `Sonnet 5`.
+    static func modelName(_ raw: String?) -> String? {
+        guard var name = raw, !name.isEmpty else { return nil }
+        if name.hasPrefix("claude-") {
+            name.removeFirst("claude-".count)
+        }
+        let parts = name.split(separator: "-").map(String.init)
+        guard let family = parts.first, !family.isEmpty else { return raw }
+        let version = parts.dropFirst().joined(separator: ".")
+        let capitalised = family.prefix(1).uppercased() + family.dropFirst()
+        return version.isEmpty ? capitalised : "\(capitalised) \(version)"
+    }
 }
 
 enum ClaudeContextWindow {
