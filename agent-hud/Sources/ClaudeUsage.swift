@@ -284,8 +284,13 @@ final class ClaudeUsageTracker {
     }
 
     private func fileSize(_ url: URL) -> UInt64? {
-        let values = try? url.resourceValues(forKeys: [.fileSizeKey])
-        return values?.fileSize.map { UInt64($0) }
+        // `URL.resourceValues` can serve a cached size; stat the path instead so
+        // appended transcript lines are always noticed.
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let number = attributes[.size] as? NSNumber else {
+            return nil
+        }
+        return number.uint64Value
     }
 
     private func parseBufferedLines(_ state: inout FileState) {
