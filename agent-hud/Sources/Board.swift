@@ -575,18 +575,27 @@ final class AgentStore: ObservableObject {
     /// Fill each local Claude row with context tokens, limit and a rolling
     /// output rate, tailing transcripts incrementally.
     private func attachClaudeUsage(to board: inout Board) {
-        var sessions: [String] = []
+        var sessions = Set<String>()
         for row in board.rows where row.kind == "claude" && row.machine == nil {
-            if let sessionId = row.sessionId { sessions.append(sessionId) }
+            if let sessionId = row.sessionId { sessions.insert(sessionId) }
         }
+        // Background squad members have no Herdr row but still have transcripts.
+        for member in SquadDefinition.members { sessions.insert(member.sessionId) }
         guard !sessions.isEmpty else { return }
-        let usage = usageTracker.refresh(sessionIds: sessions)
+        let usage = usageTracker.refresh(sessionIds: Array(sessions))
         guard !usage.isEmpty else { return }
         for index in board.rows.indices {
             guard board.rows[index].kind == "claude", board.rows[index].machine == nil,
                   let sessionId = board.rows[index].sessionId,
                   let entry = usage[sessionId] else { continue }
             board.rows[index].usage = entry
+        }
+        for squadIndex in board.squads.indices {
+            for memberIndex in board.squads[squadIndex].members.indices {
+                let sessionId = board.squads[squadIndex].members[memberIndex].sessionId
+                guard let entry = usage[sessionId] else { continue }
+                board.squads[squadIndex].members[memberIndex].usage = entry
+            }
         }
     }
 
@@ -652,15 +661,23 @@ enum DumpMode {
             registry: ClaudeRegistry.load()
         )
         let tracker = ClaudeUsageTracker()
-        let usageIds = board.rows.compactMap { row -> String? in
+        var usageIds = Set(board.rows.compactMap { row -> String? in
             row.kind == "claude" && row.machine == nil ? row.sessionId : nil
-        }
-        let usage = tracker.refresh(sessionIds: usageIds)
+        })
+        for member in SquadDefinition.members { usageIds.insert(member.sessionId) }
+        let usage = tracker.refresh(sessionIds: Array(usageIds))
         for index in board.rows.indices {
             guard board.rows[index].kind == "claude", board.rows[index].machine == nil,
                   let sessionId = board.rows[index].sessionId,
                   let entry = usage[sessionId] else { continue }
             board.rows[index].usage = entry
+        }
+        for squadIndex in board.squads.indices {
+            for memberIndex in board.squads[squadIndex].members.indices {
+                let sessionId = board.squads[squadIndex].members[memberIndex].sessionId
+                guard let entry = usage[sessionId] else { continue }
+                board.squads[squadIndex].members[memberIndex].usage = entry
+            }
         }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601

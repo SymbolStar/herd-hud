@@ -54,12 +54,14 @@ struct SquadMemberStatus: Codable, Identifiable {
     let paneId: String?
     let machine: String?
     let lastActiveAt: Date?
+    /// Context usage when a transcript is available (background members too).
+    var usage: ClaudeUsage? = nil
 }
 
 struct SquadStatus: Codable, Identifiable {
     let id: String
     let name: String
-    let members: [SquadMemberStatus]
+    var members: [SquadMemberStatus]
 
     var presentCount: Int { members.filter { $0.present }.count }
     var activeCount: Int {

@@ -12,8 +12,10 @@ All notable changes to Herd HUD are documented here.
   diagram gained a fourth branch with a 待接入 runtime placeholder.
 - **Per-agent Claude usage** — Claude rows now show context tokens / model
   window plus a rolling output tokens-per-second figure, computed from the
-  transcript tail (`usage` + request start/finish timestamps). Tooltips carry the
-  exact counts and model name.
+  transcript tail (`usage` + request start/finish timestamps). The badge is
+  colour-coded by context pressure (green/amber/red) with a cyan rate, and the
+  same badge is rendered inside the squad tree, including background members.
+  Tooltips carry the exact counts and model name.
 - **Live squad view** — the HUD side column gets a collapsible **编队** section
   drawn as an architecture tree (lead `brain design` → `brian flow` / `agent hub
   dev` / `nexus dev`) with roles and live statuses, plus matching chips in the

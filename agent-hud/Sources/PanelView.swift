@@ -395,6 +395,7 @@ struct PanelView: View {
                             .foregroundStyle(Color.white.opacity(0.38))
                             .lineLimit(1)
                     }
+                    ClaudeUsageBadge(usage: member.usage, size: compact ? 7.5 : 8)
                 }
                 Spacer(minLength: 2)
                 Text(squadStatusText(member.status))
@@ -417,21 +418,27 @@ struct PanelView: View {
         Button {
             focusSquad(member, board: board)
         } label: {
-            HStack(spacing: 5) {
+            HStack(alignment: .top, spacing: 5) {
                 Text(last ? "└─" : "├─")
                     .hudFont(size: compact ? 8 : 9, design: .monospaced)
                     .foregroundStyle(Color.white.opacity(0.22))
                 PulseDot(color: HUDTheme.status(member.status), pulsing: member.status == "working" || member.status == "blocked")
-                Text(member.name)
-                    .hudFont(size: compact ? 10.5 : 11.5, weight: .medium)
-                    .foregroundStyle(Color.white.opacity(0.86))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                if !compact {
-                    Text(member.role)
-                        .hudFont(size: 8.5)
-                        .foregroundStyle(Color.white.opacity(0.35))
-                        .lineLimit(1)
+                    .padding(.top, 2)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 4) {
+                        Text(member.name)
+                            .hudFont(size: compact ? 10.5 : 11.5, weight: .medium)
+                            .foregroundStyle(Color.white.opacity(0.86))
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        if !compact {
+                            Text(member.role)
+                                .hudFont(size: 8.5)
+                                .foregroundStyle(Color.white.opacity(0.35))
+                                .lineLimit(1)
+                        }
+                    }
+                    ClaudeUsageBadge(usage: member.usage, size: compact ? 7.5 : 8)
                 }
                 Spacer(minLength: 2)
                 Text(squadStatusText(member.status))
@@ -863,22 +870,8 @@ struct AgentRowView: View {
         .help(tip)
     }
 
-    @ViewBuilder
     private var usageLine: some View {
-        if let usage = row.usage,
-           let context = usage.contextTokens,
-           let limit = usage.contextLimit {
-            HStack(spacing: 4) {
-                Text("ctx \(ClaudeUsageFormat.tokens(context))/\(ClaudeUsageFormat.tokens(limit))")
-                if let rate = usage.tokensPerSecond, rate > 0 {
-                    Text("·")
-                    Text("\(ClaudeUsageFormat.rate(rate)) t/s")
-                }
-            }
-            .hudFont(size: 8.5, monospacedDigit: true)
-            .foregroundStyle(Color.white.opacity(0.30))
-            .lineLimit(1)
-        }
+        ClaudeUsageBadge(usage: row.usage)
     }
 
     private var tip: String {
@@ -1005,6 +998,44 @@ struct AgentChipView: View {
         case "done": return "完成"
         default: return "未知"
         }
+    }
+}
+
+// MARK: - Usage badge
+
+/// Vivid context/speed badge shared by agent rows and the squad tree.
+struct ClaudeUsageBadge: View {
+    let usage: ClaudeUsage?
+    var size: CGFloat = 8.5
+
+    var body: some View {
+        if let usage,
+           let context = usage.contextTokens,
+           let limit = usage.contextLimit {
+            HStack(spacing: 4) {
+                Text("ctx \(ClaudeUsageFormat.tokens(context))/\(ClaudeUsageFormat.tokens(limit))")
+                    .foregroundStyle(contextColor(context, limit))
+                if let rate = usage.tokensPerSecond, rate > 0 {
+                    Text("·")
+                        .foregroundStyle(Color.white.opacity(0.25))
+                    Text("\(ClaudeUsageFormat.rate(rate)) t/s")
+                        .foregroundStyle(rateColor)
+                }
+            }
+            .hudFont(size: size, monospacedDigit: true)
+            .lineLimit(1)
+        }
+    }
+
+    private var rateColor: Color {
+        Color(red: 0.42, green: 0.85, blue: 1.0)
+    }
+
+    private func contextColor(_ context: Int, _ limit: Int) -> Color {
+        let fraction = limit > 0 ? Double(context) / Double(limit) : 0
+        if fraction >= 0.85 { return Color(red: 1.0, green: 0.38, blue: 0.38) }
+        if fraction >= 0.6 { return Color(red: 1.0, green: 0.78, blue: 0.30) }
+        return Color(red: 0.35, green: 0.95, blue: 0.62)
     }
 }
 

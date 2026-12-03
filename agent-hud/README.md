@@ -34,8 +34,10 @@ remote — as a status-bar companion.
   `CLAUDE_CODE_MAX_CONTEXT_TOKENS` in `~/.claude/settings.json` (falling back to
   per-model defaults); hover shows exact counts and the model. Usage is read by
   incrementally tailing `~/.claude/projects/*/<session>.jsonl`, never rescanning
-  whole transcripts. Background-only sessions with no Herdr row (e.g.
-  `brain design`) are not shown as rows.
+  whole transcripts. The badge is colour-coded by context pressure (green <60%,
+  amber 60–85%, red ≥85%) with a cyan t/s figure, and it appears both on agent
+  rows and inside the squad tree — including background members such as
+  `brain design` that have no Herdr row.
 - **Live squad view** — a collapsible **编队** section at the top of the side
   column shows the Brain squad as an architecture tree: `brain design` (负责人)
   fanning out to `brian flow` / `agent hub dev` / `nexus dev` / `kelly`, each with its role
