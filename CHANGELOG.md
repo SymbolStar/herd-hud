@@ -4,6 +4,16 @@ All notable changes to Herd HUD are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions use [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] — 2026-12-07
+
+### Changed
+- **Settings window** — moved from a single scrolling column to a sidebar navigation (外观 / 显示 / 通知), so the panes stay readable as we add more settings.
+- **Squad section** — now hides when no member is running, so a machine that doesn't share the author's sessions no longer shows a panel of 未运行 rows.
+
+### Fixed
+- Post-compaction context and background squad rows (from main).
+- Usage updates no longer freeze after Herdr log compaction (from main).
+
 ## [0.4.0] — 2026-12-03
 
 ### Added
@@ -149,6 +159,7 @@ First versioned release, covering everything since the initial commit.
 Initial commit: macOS floating HUD + DSH sidebar board, Herdr socket and
 remote-machine integration, click-to-jump via cmux.
 
+[0.4.1]: https://github.com/SymbolStar/herd-hud/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/SymbolStar/herd-hud/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/SymbolStar/herd-hud/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/SymbolStar/herd-hud/compare/v0.1.0...v0.2.0
