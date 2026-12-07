@@ -484,6 +484,108 @@ do {
     )
 }
 
+section("squad configuration")
+do {
+    // No squad block at all keeps the built-in squad.
+    checkEqual(HUDConfig.squadSpec(from: nil), nil, "an absent squad block keeps the built-in squad")
+
+    // A block without `members` is not an opt-out either.
+    var nameOnly = HUDConfig.SquadFile()
+    nameOnly.name = "只有名字"
+    checkEqual(HUDConfig.squadSpec(from: nameOnly), nil, "a squad block without members keeps the built-in squad")
+
+    // An explicit empty list turns the feature off.
+    var empty = HUDConfig.SquadFile()
+    empty.members = []
+    checkEqual(HUDConfig.squadSpec(from: empty)?.members.count, 0, "an explicit empty list yields no members")
+    checkEqual(HUDConfig.squadSpec(from: empty)?.isEmpty, true, "an empty spec reports isEmpty")
+
+    // A member without a session id cannot be matched, so it is dropped.
+    var noID = HUDConfig.SquadFile()
+    noID.members = [HUDConfig.SquadFile.MemberFile(sessionId: nil, name: "x", role: "y", lead: true)]
+    checkEqual(HUDConfig.squadSpec(from: noID)?.members.count, 0, "a member without a session id is dropped")
+
+    var blankID = HUDConfig.SquadFile()
+    blankID.members = [HUDConfig.SquadFile.MemberFile(sessionId: "   ", name: "x", role: nil, lead: nil)]
+    checkEqual(HUDConfig.squadSpec(from: blankID)?.members.count, 0, "a whitespace session id is dropped too")
+
+    // Only the id is required; the rest falls back.
+    var minimal = HUDConfig.SquadFile()
+    minimal.members = [HUDConfig.SquadFile.MemberFile(sessionId: "abc", name: nil, role: nil, lead: nil)]
+    let resolved = HUDConfig.squadSpec(from: minimal)
+    checkEqual(resolved?.name, SquadDefinition.builtInName, "an unnamed squad uses the built-in name")
+    checkEqual(resolved?.members.first?.sessionId, "abc", "the session id is kept")
+    checkEqual(resolved?.members.first?.name, "abc", "an unnamed member falls back to its id")
+    checkEqual(resolved?.members.first?.role, "", "a missing role is empty, not a placeholder")
+    checkEqual(resolved?.members.first?.lead, false, "lead defaults to false")
+
+    // A full definition round-trips, and whitespace is trimmed.
+    var full = HUDConfig.SquadFile()
+    full.name = "  我的编队  "
+    full.members = [
+        HUDConfig.SquadFile.MemberFile(sessionId: " id-1 ", name: " 甲 ", role: " 负责人 ", lead: true),
+        HUDConfig.SquadFile.MemberFile(sessionId: "id-2", name: "乙", role: "成员", lead: false),
+    ]
+    let spec = HUDConfig.squadSpec(from: full)
+    checkEqual(spec?.name, "我的编队", "the squad name is trimmed")
+    checkEqual(spec?.members.count, 2, "both members survive")
+    checkEqual(spec?.members.first?.sessionId, "id-1", "the session id is trimmed")
+    checkEqual(spec?.members.first?.name, "甲", "the member name is trimmed")
+    checkEqual(spec?.members.first?.lead, true, "lead is honoured")
+    checkEqual(spec?.members.last?.lead, false, "non-lead members stay non-lead")
+
+    // The built-in squad is still well formed.
+    check(!SquadDefinition.builtIn.isEmpty, "the built-in squad has members")
+    checkEqual(SquadDefinition.builtIn.members.filter(\.lead).count, 1, "the built-in squad has exactly one lead")
+    checkEqual(
+        Set(SquadDefinition.builtIn.members.map(\.sessionId)).count,
+        SquadDefinition.builtIn.members.count,
+        "built-in session ids are unique"
+    )
+}
+
+section("squad visibility")
+do {
+    // An empty spec produces no squad at all, so the panel shows no section.
+    SquadDefinition.configure(with: SquadSpec(name: "x", members: []))
+    checkEqual(SquadBuilder.build(rows: [], registry: [:]).count, 0, "an empty squad yields no section")
+
+    // A configured squad whose members are all absent is equally useless.
+    let absent = SquadSpec(
+        name: "x",
+        members: [SquadMemberDefinition(sessionId: "nobody", name: "n", role: "r", lead: true)]
+    )
+    SquadDefinition.configure(with: absent)
+    checkEqual(
+        SquadBuilder.build(rows: [], registry: [:]).count,
+        0,
+        "a squad with nobody running yields no section"
+    )
+
+    // One present member is enough to show it.
+    let row = AgentRow(
+        id: "w1:p1",
+        name: "live",
+        kind: "claude",
+        status: "working",
+        machine: nil,
+        paneId: "w1:p1",
+        cwd: nil,
+        sessionId: "nobody",
+        workspace: nil,
+        activitySeq: 1,
+        lastActiveAt: nil
+    )
+    let shown = SquadBuilder.build(rows: [row], registry: [:])
+    checkEqual(shown.count, 1, "a present member brings the section back")
+    checkEqual(shown.first?.name, "x", "the configured squad name is used")
+    checkEqual(shown.first?.members.first?.status, "working", "the live status is read from the row")
+    checkEqual(shown.first?.presentCount, 1, "present count")
+
+    SquadDefinition.configure(with: nil)
+    check(!SquadDefinition.current.isEmpty, "clearing the override restores the built-in squad")
+}
+
 // MARK: - Layout modes
 
 section("layout")

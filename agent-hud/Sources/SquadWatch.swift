@@ -3,16 +3,44 @@ import Foundation
 /// The Brain contract squad: `brain design` coordinates, the other three own one
 /// side each. Session ids are stable across renames; they match the DSH board's
 /// squad definition.
-struct SquadMemberDefinition {
+struct SquadMemberDefinition: Equatable {
     let sessionId: String
     let name: String
     let role: String
     let lead: Bool
 }
 
+/// A squad the HUD watches: a display name plus its members.
+///
+/// `SquadDefinition.current` is what the app reads. It comes from
+/// `~/.config/agent-hud/config.json` when that file defines a squad, and from
+/// `builtIn` otherwise, so an install that never touches the config keeps the
+/// Brain squad. Setting `"squad": {"members": []}` turns the feature off.
+struct SquadSpec: Equatable {
+    var name: String
+    var members: [SquadMemberDefinition]
+
+    var isEmpty: Bool { members.isEmpty }
+}
+
 enum SquadDefinition {
-    static let name = "Brain 编队"
-    static let members: [SquadMemberDefinition] = [
+    /// Overridden once at launch from the config file.
+    private static var override: SquadSpec?
+
+    static func configure(with spec: SquadSpec?) {
+        override = spec
+    }
+
+    static var current: SquadSpec { override ?? builtIn }
+
+    static var name: String { current.name }
+    static var members: [SquadMemberDefinition] { current.members }
+
+    static let builtInName = "Brain 编队"
+
+    static let builtIn = SquadSpec(name: builtInName, members: builtInMembers)
+
+    static let builtInMembers: [SquadMemberDefinition] = [
         SquadMemberDefinition(
             sessionId: "cefa7b99-ecd9-4e49-aa86-276bd282aae8",
             name: "brain design",
